@@ -86,8 +86,7 @@
   .header-title-wrap p {
     margin: 0;
     font-size: 12px;
-    opacity: 0.92;
-    line-height: 1.3;
+    opacity: 0.9;
   }
 
   .header-actions {
@@ -102,7 +101,7 @@
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.30);
     border-radius: 999px;
-    padding: 7px 12px;
+    padding: 6px 11px;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
@@ -120,12 +119,6 @@
     background: rgba(245, 158, 11, 0.28);
     border-color: #fbbf24;
     color: #fef3c7;
-  }
-
-  .btn-pill.state-warn {
-    background: rgba(251, 191, 36, 0.25);
-    border-color: rgba(251, 191, 36, 0.8);
-    color: #fde68a;
   }
 
   main {
@@ -149,7 +142,7 @@
     max-width: 560px;
     width: 100%;
     margin: 0 auto;
-    gap: 12px;
+    gap: 14px;
   }
 
   .radar-hero-card {
@@ -344,36 +337,6 @@
     line-height: 1.45;
     padding: 0 8px;
   }
-
-  .gps-help-banner {
-    display: none;
-    width: 100%;
-    background: rgba(15, 23, 42, 0.94);
-    border: 1px solid rgba(251, 191, 36, 0.55);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 11.5px;
-    color: #fef3c7;
-    line-height: 1.45;
-    text-align: left;
-  }
-
-  .gps-help-banner.visible {
-    display: block;
-  }
-
-  .gps-retry-btn {
-    margin-top: 8px;
-    display: inline-block;
-    background: #f59e0b;
-    color: #0f172a;
-    border: none;
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
 </style>
 </head>
 <body>
@@ -382,19 +345,17 @@
   <div class="header-inner">
     <div class="header-title-wrap">
       <h1>Radar Brasília (DF)</h1>
-      <p id="gps-header-status">Toque em "Ativar GPS" para iniciar</p>
+      <p id="gps-header-status">Aguardando GPS...</p>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-wakelock" class="btn-pill state-warn" onclick="toggleWakeLock()" title="Mantém a tela sempre acesa">☀️ Tela Fixa</button>
-      <button type="button" id="btn-gps" class="btn-pill" onclick="toggleGPS(true)">Ativar GPS</button>
+      <button type="button" id="btn-wakelock" class="btn-pill active-amber" onclick="toggleWakeLock()" title="Mantém a tela sempre acesa">☀️ Tela Fixa</button>
+      <button type="button" id="btn-gps" class="btn-pill" onclick="toggleGPS()">Ativar GPS</button>
     </div>
   </div>
 </header>
 
 <main>
   <div class="radar-canvas">
-    <div id="gps-help-banner" class="gps-help-banner"></div>
-
     <div id="radar-hero-card" class="radar-hero-card">
       <div class="radar-hero-top">
         <span id="radar-status-badge" class="radar-badge-status">● Monitoramento DF</span>
@@ -438,6 +399,8 @@
 <script>
 const STORAGE_PREFIX = "bsb_radar_only_";
 const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
+
+// Centro de referência em Brasília (DF) caso o GPS ainda não tenha fixado posição
 const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
 
 let dfRadars = [];
@@ -451,7 +414,6 @@ let radarSoundEnabled = true;
 let lastBeepTs = 0;
 let audioCtx = null;
 let triggeredRadarStages = {};
-let gpsUserPaused = false;
 
 const safeStorage = {
   _mem: {},
@@ -469,111 +431,6 @@ const safeStorage = {
 };
 
 radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
-
-// --- Manter Tela Acesa (Compatível com Safari iOS: Wake Lock API + Vídeo MP4 base64 em loop) ---
-let wakeLockSentinel = null;
-let wakeLockEnabled = safeStorage.get(STORAGE_PREFIX + "wakelock") !== "0";
-let fallbackVideoEl = null;
-
-// Micro-vídeo MP4 H.264/AAC silencioso válido em Base64 (compatível com WebKit/iOS Safari sem MediaStream)
-const SILENT_MP4_BASE64 = "data:video/mp4;base64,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";
-
-function ensureFallbackVideo() {
-  if (fallbackVideoEl) return fallbackVideoEl;
-  const vid = document.createElement("video");
-  vid.src = SILENT_MP4_BASE64;
-  vid.loop = true;
-  vid.muted = true;
-  vid.playsInline = true;
-  vid.setAttribute("loop", "");
-  vid.setAttribute("muted", "");
-  vid.setAttribute("playsinline", "");
-  vid.setAttribute("webkit-playsinline", "");
-  vid.style.position = "fixed";
-  vid.style.width = "1px";
-  vid.style.height = "1px";
-  vid.style.opacity = "0.01";
-  vid.style.pointerEvents = "none";
-  vid.style.top = "0";
-  vid.style.left = "0";
-  document.body.appendChild(vid);
-  fallbackVideoEl = vid;
-  return vid;
-}
-
-async function activateKeepScreenAwake() {
-  if (!wakeLockEnabled) {
-    updateWakeLockUI();
-    return;
-  }
-
-  // 1. Tenta Screen Wake Lock API (iOS 16.4+ / Safari moderno)
-  try {
-    if ("wakeLock" in navigator && typeof navigator.wakeLock.request === "function") {
-      if (!wakeLockSentinel || wakeLockSentinel.released) {
-        wakeLockSentinel = await navigator.wakeLock.request("screen");
-        wakeLockSentinel.addEventListener("release", () => {
-          updateWakeLockUI();
-        });
-      }
-    }
-  } catch (e) {}
-
-  // 2. Inicia vídeo MP4 em loop silencioso (garante tela acesa no iOS Safari mesmo se o Wake Lock falhar)
-  try {
-    const vid = ensureFallbackVideo();
-    if (vid.paused) {
-      await vid.play();
-    }
-  } catch (e) {}
-
-  updateWakeLockUI();
-}
-
-async function deactivateKeepScreenAwake() {
-  try {
-    if (wakeLockSentinel) {
-      await wakeLockSentinel.release();
-      wakeLockSentinel = null;
-    }
-  } catch (e) {}
-
-  if (fallbackVideoEl && !fallbackVideoEl.paused) {
-    try { fallbackVideoEl.pause(); } catch (e) {}
-  }
-  updateWakeLockUI();
-}
-
-async function toggleWakeLock() {
-  wakeLockEnabled = !wakeLockEnabled;
-  safeStorage.set(STORAGE_PREFIX + "wakelock", wakeLockEnabled ? "1" : "0");
-  if (wakeLockEnabled) {
-    await activateKeepScreenAwake();
-  } else {
-    await deactivateKeepScreenAwake();
-  }
-}
-
-function updateWakeLockUI() {
-  const btn = document.getElementById("btn-wakelock");
-  if (!btn) return;
-  const nativeActive = wakeLockEnabled && wakeLockSentinel && !wakeLockSentinel.released;
-  const videoActive = wakeLockEnabled && fallbackVideoEl && !fallbackVideoEl.paused;
-
-  btn.classList.remove("active-amber", "state-warn");
-  if (!wakeLockEnabled) {
-    btn.innerHTML = "🌙 Tela Normal";
-    btn.title = "Toque para manter a tela sempre acesa";
-  } else if (nativeActive || videoActive) {
-    btn.classList.add("active-amber");
-    btn.innerHTML = "☀️ Tela Fixa";
-    btn.title = "Tela fixa ativa: o iPhone não bloqueará a tela";
-  } else {
-    btn.classList.add("state-warn");
-    btn.innerHTML = "☀️ Tela Fixa";
-    btn.title = "Toque na tela para confirmar o bloqueio de suspensão";
-  }
-}
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   const toRad = deg => deg * Math.PI / 180;
@@ -623,8 +480,7 @@ function parseCsvLine(line) {
 }
 
 function parsePardalCsvDF(csvText) {
-  const lines = csvText.split(/?
-/).filter(l => l.trim().length > 0);
+  const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
   if (lines.length < 2) return [];
   const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
   const idxLat = headers.indexOf("lat");
@@ -906,104 +762,38 @@ function updateRadarUI() {
   }
 }
 
-function setGpsHelpMessage(htmlText) {
-  const banner = document.getElementById("gps-help-banner");
-  if (!banner) return;
-  if (htmlText) {
-    banner.innerHTML = htmlText;
-    banner.classList.add("visible");
-  } else {
-    banner.innerHTML = "";
-    banner.classList.remove("visible");
-  }
-}
-
-// Solicita GPS SOMENTE após gesto explícito do usuário (exigência do Safari / WebKit no iOS)
-function requestGpsFromUserGesture() {
+function toggleGPS() {
   const btn = document.getElementById("btn-gps");
   const headerStatus = document.getElementById("gps-header-status");
-
-  // Ativa também a tela fixa no mesmo toque do usuário
-  if (wakeLockEnabled) {
-    activateKeepScreenAwake();
-  }
-
-  if (!("geolocation" in navigator)) {
-    if (headerStatus) headerStatus.textContent = "Navegador sem suporte a GPS";
-    setGpsHelpMessage("Este navegador não suporta geolocalização.");
-    return;
-  }
-
-  if (window.location.protocol === "file:") {
-    if (headerStatus) headerStatus.textContent = "Abra pelo link HTTPS (GitHub Pages)";
-    setGpsHelpMessage("O Safari bloqueia o GPS quando o arquivo HTML é aberto diretamente como arquivo local (<code>file://</code>). Abra pelo link <strong>HTTPS</strong> publicado no GitHub Pages.");
-    return;
-  }
-
-  if (window.isSecureContext === false) {
-    if (headerStatus) headerStatus.textContent = "GPS exige HTTPS";
-    setGpsHelpMessage("O Safari exige conexão segura <strong>HTTPS</strong> para liberar o GPS.");
-    return;
-  }
 
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
-  }
-
-  gpsUserPaused = false;
-  setGpsHelpMessage("");
-
-  if (btn) {
-    btn.textContent = "Buscando GPS...";
-    btn.classList.add("active-green");
-  }
-  if (headerStatus) {
-    headerStatus.textContent = "Autorize a localização no aviso do Safari...";
-  }
-
-  // Chamada síncrona direta dentro do clique para exibir o pop-up nativo "Permitir" do Safari iOS
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      onGpsSuccess(pos);
-      if (watchId === null && !gpsUserPaused) {
-        watchId = navigator.geolocation.watchPosition(
-          onGpsSuccess,
-          onGpsError,
-          { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }
-        );
-      }
-    },
-    err => {
-      onGpsError(err);
-    },
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
-  );
-}
-
-function toggleGPS(fromUserGesture = true) {
-  const btn = document.getElementById("btn-gps");
-  const headerStatus = document.getElementById("gps-header-status");
-
-  if (watchId !== null && fromUserGesture) {
-    navigator.geolocation.clearWatch(watchId);
-    watchId = null;
-    gpsUserPaused = true;
     prevGpsFix = null;
     latestUserCoords = null;
     latestHeadingDeg = null;
     latestSpeedKmh = 0;
-    if (btn) {
-      btn.textContent = "Ativar GPS";
-      btn.classList.remove("active-green");
-    }
-    setGpsHelpMessage("");
-    if (headerStatus) headerStatus.textContent = "GPS pausado • Toque para reativar";
+    btn.textContent = "Ativar GPS";
+    btn.classList.remove("active-green");
+    if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
     updateRadarUI();
     return;
   }
 
-  requestGpsFromUserGesture();
+  if (!("geolocation" in navigator)) {
+    if (headerStatus) headerStatus.textContent = "Navegador sem suporte a GPS";
+    return;
+  }
+
+  btn.textContent = "GPS Ativo";
+  btn.classList.add("active-green");
+  if (headerStatus) headerStatus.textContent = "Buscando sinal de satélite em Brasília...";
+
+  watchId = navigator.geolocation.watchPosition(
+    onGpsSuccess,
+    onGpsError,
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+  );
 }
 
 function onGpsSuccess(position) {
@@ -1036,13 +826,6 @@ function onGpsSuccess(position) {
   prevGpsFix = { lat: userLat, lon: userLon, ts: nowTs };
   latestUserCoords = { lat: userLat, lon: userLon };
   latestSpeedKmh = speedKmh;
-  setGpsHelpMessage("");
-
-  const btn = document.getElementById("btn-gps");
-  if (btn) {
-    btn.textContent = "GPS Ativo";
-    btn.classList.add("active-green");
-  }
 
   const headerStatus = document.getElementById("gps-header-status");
   if (headerStatus) {
@@ -1056,87 +839,92 @@ function onGpsSuccess(position) {
 function onGpsError(err) {
   const btn = document.getElementById("btn-gps");
   const headerStatus = document.getElementById("gps-header-status");
-  const code = err && typeof err.code === "number" ? err.code : 0;
-
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
+  btn.textContent = "Ativar GPS";
+  btn.classList.remove("active-green");
 
-  if (code === 1) {
-    latestUserCoords = null;
-    if (btn) {
-      btn.textContent = "Ativar GPS";
-      btn.classList.remove("active-green");
-    }
-    if (headerStatus) headerStatus.textContent = "Permissão de GPS negada no Safari";
-    setGpsHelpMessage(
-      `O iOS/Safari bloqueou a localização deste site.<br>
-      <strong>Como liberar agora:</strong><br>
-      1. Na barra de endereço do Safari, toque em <strong>aA</strong> (ou no ícone à esquerda do link) → <strong>Ajustes do Site</strong> → <strong>Localização: Permitir</strong>.<br>
-      2. Confira também em <em>Ajustes do iPhone → Privacidade e Segurança → Serviços de Localização → Sites do Safari → Durante o Uso do App</em>.<br>
-      <button type="button" class="gps-retry-btn" onclick="requestGpsFromUserGesture()">Tentar Novamente</button>`
-    );
-  } else if (code === 2) {
-    if (btn) {
-      btn.textContent = "Ativar GPS";
-      btn.classList.remove("active-green");
-    }
-    if (headerStatus) headerStatus.textContent = "Sinal de GPS indisponível";
-    setGpsHelpMessage(
-      `Não foi possível obter sua posição agora (local fechado ou sinal fraco).<br>
-      <button type="button" class="gps-retry-btn" onclick="requestGpsFromUserGesture()">Tentar Novamente</button>`
-    );
-  } else if (code === 3) {
-    if (btn) {
-      btn.textContent = "Ativar GPS";
-      btn.classList.remove("active-green");
-    }
-    if (headerStatus) headerStatus.textContent = "Tempo esgotado ao buscar GPS";
-    setGpsHelpMessage(
-      `O GPS demorou para responder.<br>
-      <button type="button" class="gps-retry-btn" onclick="requestGpsFromUserGesture()">Tentar Novamente</button>`
-    );
-  } else {
-    if (btn) {
-      btn.textContent = "Ativar GPS";
-      btn.classList.remove("active-green");
-    }
-    if (headerStatus) headerStatus.textContent = "Erro ao iniciar GPS";
-    setGpsHelpMessage(
-      `Falha ao acessar a localização (${err && err.message ? err.message : "código desconhecido"}).<br>
-      <button type="button" class="gps-retry-btn" onclick="requestGpsFromUserGesture()">Tentar Novamente</button>`
-    );
-  }
+  let msg = "Erro ao obter GPS.";
+  if (err.code === 1) msg = "Permissão de GPS bloqueada (use HTTPS ou libere localização).";
+  else if (err.code === 2) msg = "Sinal de GPS indisponível no momento.";
+  else if (err.code === 3) msg = "Tempo esgotado buscando sinal GPS.";
 
+  if (headerStatus) headerStatus.textContent = msg;
   updateRadarUI();
+}
+
+// --- Manter Tela Acesa (Screen Wake Lock API) ---
+let wakeLockSentinel = null;
+let wakeLockEnabled = true;
+
+async function requestScreenWakeLock() {
+  if (!wakeLockEnabled) return;
+  try {
+    if ("wakeLock" in navigator) {
+      if (wakeLockSentinel && !wakeLockSentinel.released) return;
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", updateWakeLockUI);
+      updateWakeLockUI();
+    }
+  } catch (e) {
+    updateWakeLockUI();
+  }
+}
+
+async function toggleWakeLock() {
+  wakeLockEnabled = !wakeLockEnabled;
+  if (wakeLockEnabled) {
+    await requestScreenWakeLock();
+  } else {
+    try {
+      if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (e) {}
+    updateWakeLockUI();
+  }
+}
+
+function updateWakeLockUI() {
+  const btn = document.getElementById("btn-wakelock");
+  if (!btn) return;
+  const isLocked = wakeLockEnabled && wakeLockSentinel && !wakeLockSentinel.released;
+  btn.classList.toggle("active-amber", wakeLockEnabled);
+  btn.innerHTML = wakeLockEnabled
+    ? (isLocked ? "☀️ Tela Fixa" : "☀️ Tela Ativa")
+    : "🌙 Tela Normal";
 }
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && wakeLockEnabled) {
-    activateKeepScreenAwake();
+    requestScreenWakeLock();
   }
 });
 
-// No primeiro toque em qualquer lugar da tela, ativa áudio e tela fixa sem chamar geolocalização indevida
-document.addEventListener("touchstart", () => {
-  if (wakeLockEnabled) {
-    activateKeepScreenAwake();
-  }
-  if (radarSoundEnabled) {
-    try {
-      if (!audioCtx) {
-        const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextCls) audioCtx = new AudioContextCls();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    } catch (e) {}
-  }
-}, { passive: true });
+["touchstart", "click"].forEach(evt => {
+  document.addEventListener(evt, () => {
+    if (wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released)) {
+      requestScreenWakeLock();
+    }
+    if (radarSoundEnabled) {
+      try {
+        if (!audioCtx) {
+          const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextCls) audioCtx = new AudioContextCls();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+  }, { passive: true });
+});
 
 syncRadarSoundButton();
-updateWakeLockUI();
+requestScreenWakeLock();
 refreshRadarsFromPardalDF();
+toggleGPS();
 </script>
 </body>
 </html>
