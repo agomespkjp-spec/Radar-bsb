@@ -476,104 +476,49 @@ const safeStorage = {
 
 radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
 
-function createSilentVideoFallback() {
-  if (fallbackVideoEl) return fallbackVideoEl;
-  try {
-    // 1x1 WebM/MP4 silent data URI minimal loop as fallback when Wake Lock API isn't granted
-    const canvas = document.createElement("canvas");
-    canvas.width = 16;
-    canvas.height = 16;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, 16, 16);
-    }
-    if (typeof canvas.captureStream === "function") {
-      const stream = canvas.captureStream(1);
-      const vid = document.createElement("video");
-      vid.srcObject = stream;
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.setAttribute("playsinline", "");
-      vid.setAttribute("muted", "");
-      vid.style.position = "fixed";
-      vid.style.width = "1px";
-      vid.style.height = "1px";
-      vid.style.opacity = "0.001";
-      vid.style.pointerEvents = "none";
-      vid.style.bottom = "0";
-      vid.style.right = "0";
-      document.body.appendChild(vid);
-      fallbackVideoEl = vid;
-      return vid;
-    }
-  } catch (e) {}
-  return null;
-}
-
-async function startFallbackKeepAlive() {
-  const vid = createSilentVideoFallback();
-  if (vid) {
-    try {
-      await vid.play();
-    } catch (e) {}
-  }
-  if (!keepAliveInterval) {
-    keepAliveInterval = setInterval(() => {
-      if (!wakeLockEnabled) return;
-      if (document.visibilityState === "visible" && (!wakeLockSentinel || wakeLockSentinel.released)) {
-        requestScreenWakeLock(true);
-      }
-      if (fallbackVideoEl && fallbackVideoEl.paused) {
-        fallbackVideoEl.play().catch(() => {});
-      }
-    }, 15000);
-  }
-}
-
-function stopFallbackKeepAlive() {
-  if (keepAliveInterval) {
-    clearInterval(keepAliveInterval);
-    keepAliveInterval = null;
-  }
-  if (fallbackVideoEl && !fallbackVideoEl.paused) {
-    try { fallbackVideoEl.pause(); } catch (e) {}
-  }
-}
+let wakeLockRequestInFlight = false;
 
 async function requestScreenWakeLock(silent = false) {
   if (!wakeLockEnabled) {
     updateWakeLockUI();
     return false;
   }
+  if (document.visibilityState !== "visible") {
+    updateWakeLockUI();
+    return false;
+  }
+  if (wakeLockSentinel && !wakeLockSentinel.released) {
+    updateWakeLockUI();
+    return true;
+  }
+  if (wakeLockRequestInFlight) {
+    return false;
+  }
 
+  wakeLockRequestInFlight = true;
   let locked = false;
   try {
     if ("wakeLock" in navigator && typeof navigator.wakeLock.request === "function") {
-      if (wakeLockSentinel && !wakeLockSentinel.released) {
-        locked = true;
-      } else {
-        wakeLockSentinel = await navigator.wakeLock.request("screen");
-        locked = Boolean(wakeLockSentinel && !wakeLockSentinel.released);
-        if (wakeLockSentinel) {
-          wakeLockSentinel.addEventListener("release", () => {
-            updateWakeLockUI();
-          });
-        }
+      const sentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel = sentinel;
+      locked = Boolean(sentinel && !sentinel.released);
+      if (sentinel) {
+        sentinel.addEventListener("release", () => {
+          if (wakeLockSentinel === sentinel) {
+            wakeLockSentinel = null;
+          }
+          updateWakeLockUI();
+        });
       }
     }
   } catch (e) {
+    wakeLockSentinel = null;
     locked = false;
+  } finally {
+    wakeLockRequestInFlight = false;
   }
 
-  await startFallbackKeepAlive();
   updateWakeLockUI();
-  if (!silent) {
-    // Feedback tátil leve em dispositivos compatíveis
-    try {
-      if (navigator.vibrate) navigator.vibrate(25);
-    } catch (e) {}
-  }
   return locked;
 }
 
@@ -584,13 +529,13 @@ async function toggleWakeLock() {
   if (wakeLockEnabled) {
     await requestScreenWakeLock(false);
   } else {
-    stopFallbackKeepAlive();
-    try {
-      if (wakeLockSentinel) {
-        await wakeLockSentinel.release();
-        wakeLockSentinel = null;
-      }
-    } catch (e) {}
+    const sentinel = wakeLockSentinel;
+    wakeLockSentinel = null;
+    if (sentinel) {
+      try {
+        await sentinel.release();
+      } catch (e) {}
+    }
     updateWakeLockUI();
   }
 }
@@ -599,7 +544,6 @@ function updateWakeLockUI() {
   const btn = document.getElementById("btn-wakelock");
   if (!btn) return;
   const nativeLocked = wakeLockEnabled && wakeLockSentinel && !wakeLockSentinel.released;
-  const fallbackActive = wakeLockEnabled && Boolean(keepAliveInterval);
 
   btn.classList.remove("active-amber", "state-warn");
   if (!wakeLockEnabled) {
@@ -609,10 +553,6 @@ function updateWakeLockUI() {
     btn.classList.add("active-amber");
     btn.innerHTML = "☀️ Tela Fixa";
     btn.title = "Wake Lock ativo: tela não apagará";
-  } else if (fallbackActive) {
-    btn.classList.add("active-amber");
-    btn.innerHTML = "☀️ Tela Fixa*";
-    btn.title = "Modo de tela ativa em execução";
   } else {
     btn.classList.add("state-warn");
     btn.innerHTML = "☀️ Tela Fixa";
@@ -1126,6 +1066,9 @@ function onGpsError(err) {
 }
 
 async function monitorPermissionsAndAutoStart() {
+  const btn = document.getElementById("btn-gps");
+  const headerStatus = document.getElementById("gps-header-status");
+
   if (navigator.permissions && typeof navigator.permissions.query === "function") {
     try {
       const status = await navigator.permissions.query({ name: "geolocation" });
@@ -1144,11 +1087,21 @@ async function monitorPermissionsAndAutoStart() {
         onGpsError({ code: 1 });
         return;
       }
+
+      if (status.state === "granted" && !gpsUserPaused) {
+        startGeolocationWatch(false);
+        return;
+      }
     } catch (e) {}
   }
 
-  if (!gpsUserPaused) {
-    startGeolocationWatch(false);
+  // No Safari/iOS, iniciar watchPosition sem gesto prévio pode travar ou exigir toque do usuário
+  if (btn) {
+    btn.textContent = "Ativar GPS";
+    btn.classList.remove("active-green");
+  }
+  if (headerStatus && !latestUserCoords) {
+    headerStatus.textContent = "Toque em Ativar GPS • Brasília (DF)";
   }
 }
 
@@ -1157,15 +1110,18 @@ document.addEventListener("visibilitychange", () => {
     if (wakeLockEnabled) {
       requestScreenWakeLock(true);
     }
-    if (!gpsUserPaused && watchId === null && gpsPermissionState !== "denied") {
+    if (!gpsUserPaused && watchId === null && gpsPermissionState === "granted") {
       startGeolocationWatch(false);
     }
   }
 });
 
+let lastTouchWakeLockTs = 0;
 ["touchstart", "click"].forEach(evt => {
   document.addEventListener(evt, () => {
-    if (wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released)) {
+    const now = Date.now();
+    if (wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released) && (now - lastTouchWakeLockTs > 1500)) {
+      lastTouchWakeLockTs = now;
       requestScreenWakeLock(true);
     }
     if (radarSoundEnabled) {
