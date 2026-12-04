@@ -160,11 +160,6 @@
     transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
   }
 
-  .radar-hero-card.alert-warn {
-    border-color: var(--warn);
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
-  }
-
   @keyframes radarDangerPulse {
     0%, 100% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.45); border-color: #ef4444; }
     50% { box-shadow: 0 0 36px rgba(239, 68, 68, 0.85); border-color: #fca5a5; }
@@ -196,12 +191,6 @@
     background: rgba(56, 189, 248, 0.16);
     color: #38bdf8;
     border: 1px solid rgba(56, 189, 248, 0.4);
-  }
-
-  .radar-hero-card.alert-warn .radar-badge-status {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fcd34d;
-    border-color: #f59e0b;
   }
 
   .radar-hero-card.alert-danger .radar-badge-status {
@@ -391,7 +380,7 @@
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
-      Alertas: <strong>2 km</strong> e <strong>1,5 km</strong> (2 bipes) • <strong>300m / 200m / 100m</strong> (3 bipes) e <strong>50m</strong> (intermitente) acima do limite.
+      Alerta sonoro (bip intermitente): apenas para radar <strong>à frente no curso</strong>, a menos de <strong>300m</strong> e <strong>acima do limite</strong>.
     </div>
   </div>
 </main>
@@ -403,6 +392,11 @@ const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/e
 // Centro de referência em Brasília (DF) caso o GPS ainda não tenha fixado posição
 const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
 
+// Cone frontal estrito para considerar apenas radares realmente à frente no curso atual (exclui direita, esquerda e atrás)
+const FRONT_CONE_MAX_DEG = 28;
+// Tolerância máxima entre o rumo do veículo e o sentido fiscalizado do radar
+const RADAR_DIRECTION_MAX_DIFF_DEG = 45;
+
 let dfRadars = [];
 let radarSyncStatus = "Sincronizando radares de Brasília (DF)...";
 let watchId = null;
@@ -413,7 +407,6 @@ let latestSpeedKmh = 0;
 let radarSoundEnabled = true;
 let lastBeepTs = 0;
 let audioCtx = null;
-let triggeredRadarStages = {};
 
 const safeStorage = {
   _mem: {},
@@ -563,10 +556,10 @@ async function refreshRadarsFromPardalDF() {
 function updateRadarSyncFootnote() {
   const el = document.getElementById("radar-sync-info");
   if (!el) return;
-  el.innerHTML = `${radarSyncStatus}<br>Alertas: <strong>2km/1,5km</strong> (2 bipes) • <strong>300m/200m/100m</strong> (3 bipes) • <strong>50m</strong> (intermitente) acima do limite.`;
+  el.innerHTML = `${radarSyncStatus}<br>Alerta sonoro (bip intermitente): apenas <strong>à frente no curso</strong>, a menos de <strong>300m</strong> e <strong>acima do limite</strong>.`;
 }
 
-function playRadarToneSequence(pattern) {
+function playIntermittentBeep() {
   if (!radarSoundEnabled) return;
   try {
     if (!audioCtx) {
@@ -576,12 +569,16 @@ function playRadarToneSequence(pattern) {
     if (!audioCtx) return;
     if (audioCtx.state === "suspended") audioCtx.resume();
 
-    const playTone = (freq, startOffset, duration, waveType) => {
+    const now = Date.now();
+    if (now - lastBeepTs < 550) return;
+    lastBeepTs = now;
+
+    const playTone = (freq, startOffset, duration) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = waveType;
+      osc.type = "sawtooth";
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startOffset);
-      gain.gain.setValueAtTime(0.24, audioCtx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.26, audioCtx.currentTime + startOffset);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startOffset + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -589,20 +586,8 @@ function playRadarToneSequence(pattern) {
       osc.stop(audioCtx.currentTime + startOffset + duration);
     };
 
-    if (pattern === "double_fast") {
-      playTone(840, 0.00, 0.10, "sine");
-      playTone(960, 0.14, 0.10, "sine");
-    } else if (pattern === "triple_fast") {
-      playTone(1040, 0.00, 0.09, "sawtooth");
-      playTone(1180, 0.13, 0.09, "sawtooth");
-      playTone(1320, 0.26, 0.11, "sawtooth");
-    } else if (pattern === "intermittent") {
-      const now = Date.now();
-      if (now - lastBeepTs < 550) return;
-      lastBeepTs = now;
-      playTone(1260, 0.00, 0.09, "sawtooth");
-      playTone(1420, 0.16, 0.09, "sawtooth");
-    }
+    playTone(1260, 0.00, 0.09);
+    playTone(1440, 0.16, 0.09);
   } catch (e) {}
 }
 
@@ -618,7 +603,8 @@ function toggleRadarSound() {
       }
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     } catch (e) {}
-    playRadarToneSequence("double_fast");
+    lastBeepTs = 0;
+    playIntermittentBeep();
   }
 }
 
@@ -632,43 +618,54 @@ function syncRadarSoundButton() {
   label.textContent = radarSoundEnabled ? "Som: On" : "Som: Off";
 }
 
-function findNearestRelevantRadar(refCoords, headingDeg, speedKmh) {
+function findNextRadarAhead(refCoords, headingDeg, hasGps) {
   if (!dfRadars || dfRadars.length === 0) return null;
 
-  const isMoving = speedKmh >= 8 && typeof headingDeg === "number" && !Number.isNaN(headingDeg);
+  const hasValidCourse = hasGps && typeof headingDeg === "number" && !Number.isNaN(headingDeg);
   let bestAhead = null;
   let bestAheadDist = Infinity;
-  let bestAny = null;
-  let bestAnyDist = Infinity;
+  let bestNearest = null;
+  let bestNearestDist = Infinity;
 
   for (let i = 0; i < dfRadars.length; i++) {
     const r = dfRadars[i];
-    const straightKm = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon);
-    const roadDistKm = straightKm * 1.12;
+    const distKm = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon);
 
-    if (roadDistKm < bestAnyDist) {
-      bestAnyDist = roadDistKm;
-      bestAny = { ...r, distKm: roadDistKm };
+    if (distKm < bestNearestDist) {
+      bestNearestDist = distKm;
+      bestNearest = { ...r, distKm, isAheadInCourse: false };
     }
 
-    if (isMoving && roadDistKm <= 8.0) {
+    if (hasValidCourse && distKm <= 10.0) {
       const bearingToRadar = calculateBearingDeg(refCoords.lat, refCoords.lon, r.lat, r.lon);
       const aheadAngle = angularDiffDeg(headingDeg, bearingToRadar);
-      const isDirectionCompatible = (r.directionDeg === null) || (angularDiffDeg(headingDeg, r.directionDeg) <= 65);
 
-      if (aheadAngle <= 55 && isDirectionCompatible && roadDistKm < bestAheadDist) {
-        bestAheadDist = roadDistKm;
-        bestAhead = { ...r, distKm: roadDistKm };
+      // Filtra estritamente radares que estão à frente no curso (descarta direita, esquerda e atrás)
+      if (aheadAngle <= FRONT_CONE_MAX_DEG) {
+        const isDirectionCompatible = (r.directionDeg === null) ||
+          (angularDiffDeg(headingDeg, r.directionDeg) <= RADAR_DIRECTION_MAX_DIFF_DEG);
+
+        if (isDirectionCompatible && distKm < bestAheadDist) {
+          bestAheadDist = distKm;
+          bestAhead = { ...r, distKm, isAheadInCourse: true, aheadAngle };
+        }
       }
     }
   }
 
-  return bestAhead || bestAny;
+  // Se houver curso definido, prioriza o radar à frente; se não houver nenhum radar à frente no raio, retorna null para não pegar laterais/atrás
+  if (hasValidCourse) {
+    return bestAhead;
+  }
+
+  // Sem rumo definido ainda (parado ou sem GPS), apenas exibe na tela o radar mais próximo sem alerta
+  return bestNearest;
 }
 
 function updateRadarUI() {
+  const hasGps = Boolean(latestUserCoords);
   const refCoords = latestUserCoords || DEFAULT_BSB_COORDS;
-  const nextRadar = findNearestRelevantRadar(refCoords, latestHeadingDeg, latestSpeedKmh);
+  const nextRadar = findNextRadarAhead(refCoords, latestHeadingDeg, hasGps);
 
   const heroCard = document.getElementById("radar-hero-card");
   const badgeEl = document.getElementById("radar-status-badge");
@@ -681,8 +678,8 @@ function updateRadarUI() {
   const roundedSpeed = Math.round(latestSpeedKmh || 0);
   if (speedEl) speedEl.textContent = `${roundedSpeed} km/h`;
 
-  if (!nextRadar) {
-    if (heroCard) heroCard.classList.remove("alert-warn", "alert-danger");
+  if (!dfRadars || dfRadars.length === 0) {
+    if (heroCard) heroCard.classList.remove("alert-danger");
     if (badgeEl) badgeEl.textContent = "● Base Pardal DF";
     if (limitEl) limitEl.textContent = "--";
     if (titleEl) titleEl.textContent = "Carregando radares de Brasília (DF)...";
@@ -691,64 +688,47 @@ function updateRadarUI() {
     return;
   }
 
+  if (!nextRadar) {
+    if (heroCard) heroCard.classList.remove("alert-danger");
+    if (badgeEl) badgeEl.textContent = "● Curso Livre à Frente";
+    if (limitEl) limitEl.textContent = "--";
+    if (titleEl) titleEl.textContent = "Nenhum radar à frente no curso atual";
+    if (subEl) subEl.textContent = `Rumo atual ${Math.round(latestHeadingDeg)}° • Radares laterais ou atrás ignorados`;
+    if (distEl) distEl.textContent = "--";
+    return;
+  }
+
   const distMeters = nextRadar.distKm * 1000;
   const isOverLimit = roundedSpeed > nextRadar.limite;
-  const radarKey = nextRadar.id;
 
-  if (!triggeredRadarStages[radarKey]) {
-    triggeredRadarStages[radarKey] = {};
+  // Alerta SOMENTE quando:
+  // 1) GPS ativo com curso válido e radar estritamente à frente (nextRadar.isAheadInCourse)
+  // 2) Distância menor que 300 metros (distMeters < 300)
+  // 3) Velocidade atual acima do limite permitido pelo radar (isOverLimit)
+  const shouldAlert = Boolean(
+    hasGps &&
+    nextRadar.isAheadInCourse &&
+    distMeters < 300 &&
+    isOverLimit
+  );
+
+  if (shouldAlert) {
+    playIntermittentBeep();
   }
-  const stages = triggeredRadarStages[radarKey];
-
-  if (distMeters > 2100) stages.s2000 = false;
-  if (distMeters > 1600) stages.s1500 = false;
-  if (distMeters > 350) stages.s300 = false;
-  if (distMeters > 250) stages.s200 = false;
-  if (distMeters > 140) stages.s100 = false;
-
-  if (latestUserCoords) {
-    if (distMeters <= 2000 && !stages.s2000) {
-      stages.s2000 = true;
-      playRadarToneSequence("double_fast");
-    }
-    if (distMeters <= 1500 && !stages.s1500) {
-      stages.s1500 = true;
-      playRadarToneSequence("double_fast");
-    }
-    if (distMeters <= 300 && isOverLimit && !stages.s300) {
-      stages.s300 = true;
-      playRadarToneSequence("triple_fast");
-    }
-    if (distMeters <= 200 && isOverLimit && !stages.s200) {
-      stages.s200 = true;
-      playRadarToneSequence("triple_fast");
-    }
-    if (distMeters <= 100 && isOverLimit && !stages.s100) {
-      stages.s100 = true;
-      playRadarToneSequence("triple_fast");
-    }
-    if (distMeters <= 50 && isOverLimit) {
-      playRadarToneSequence("intermittent");
-    }
-  }
-
-  const isNear = latestUserCoords && distMeters <= 2000;
-  const isDanger = latestUserCoords && distMeters <= 300 && isOverLimit;
 
   if (heroCard) {
-    heroCard.classList.toggle("alert-warn", Boolean(isNear && !isDanger));
-    heroCard.classList.toggle("alert-danger", Boolean(isDanger));
+    heroCard.classList.toggle("alert-danger", shouldAlert);
   }
 
   if (badgeEl) {
-    if (!latestUserCoords) {
+    if (!hasGps) {
       badgeEl.textContent = "● Referência Centro BSB (Ative o GPS)";
-    } else if (isDanger) {
+    } else if (shouldAlert) {
       badgeEl.textContent = `⚠️ REDUZA! LIMITE ${nextRadar.limite} KM/H`;
-    } else if (isNear) {
-      badgeEl.textContent = `● Radar à frente (${nextRadar.distKm.toFixed(1).replace(".", ",")} km)`;
+    } else if (nextRadar.isAheadInCourse) {
+      badgeEl.textContent = `● Radar à frente no curso (${Math.round(nextRadar.aheadAngle)}°)`;
     } else {
-      badgeEl.textContent = "● Radar Mais Próximo (DF)";
+      badgeEl.textContent = "● Aguardando deslocamento para detectar curso";
     }
   }
 
@@ -792,7 +772,7 @@ function toggleGPS() {
   watchId = navigator.geolocation.watchPosition(
     onGpsSuccess,
     onGpsError,
-    { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
   );
 }
 
@@ -814,7 +794,7 @@ function onGpsSuccess(position) {
   }
   if (speedKmh < 2.5) speedKmh = 0;
 
-  if (typeof position.coords.heading === "number" && !Number.isNaN(position.coords.heading) && position.coords.heading >= 0) {
+  if (typeof position.coords.heading === "number" && !Number.isNaN(position.coords.heading) && position.coords.heading >= 0 && speedKmh >= 4) {
     latestHeadingDeg = position.coords.heading;
   } else if (prevGpsFix) {
     const movedKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
