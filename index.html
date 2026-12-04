@@ -380,7 +380,7 @@
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
-      Alerta sonoro: <strong>1 alerta de bipe duplo</strong> ao entrar a menos de <strong>500m</strong> de radar <strong>à frente no curso</strong> (independente da velocidade).
+      Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (fora dessa faixa não bipa).
     </div>
   </div>
 </main>
@@ -407,7 +407,7 @@ let latestSpeedKmh = 0;
 let radarSoundEnabled = true;
 let audioCtx = null;
 
-// Armazena os IDs dos radares para os quais o bip único já foi disparado na aproximação atual (< 500m)
+// Armazena os IDs dos radares para os quais o bipe duplo já foi disparado na faixa entre 250m e 300m
 const alertedRadarIds = new Set();
 
 const safeStorage = {
@@ -558,7 +558,7 @@ async function refreshRadarsFromPardalDF() {
 function updateRadarSyncFootnote() {
   const el = document.getElementById("radar-sync-info");
   if (!el) return;
-  el.innerHTML = `${radarSyncStatus}<br>Alerta sonoro: <strong>1 alerta de bipe duplo</strong> ao entrar a menos de <strong>500m</strong> de radar <strong>à frente no curso</strong> (independente da velocidade).`;
+  el.innerHTML = `${radarSyncStatus}<br>Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (fora dessa faixa não bipa).`;
 }
 
 function playDoubleBeep() {
@@ -679,7 +679,7 @@ function updateRadarUI() {
   if (hasGps && alertedRadarIds.size > 0) {
     for (const id of Array.from(alertedRadarIds)) {
       const rObj = dfRadars.find(item => item.id === id);
-      if (!rObj || haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000 > 550) {
+      if (!rObj || haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000 > 350) {
         alertedRadarIds.delete(id);
       }
     }
@@ -707,28 +707,29 @@ function updateRadarUI() {
 
   const distMeters = nextRadar.distKm * 1000;
 
-  // Zona de aproximação: radar à frente no curso e a menos de 500 metros (independente da velocidade)
-  const isWithin500mAhead = Boolean(
+  // Faixa de alerta: radar à frente no curso entre 250m e 300m (independente da velocidade)
+  const isInAlertZone = Boolean(
     hasGps &&
     nextRadar.isAheadInCourse &&
-    distMeters < 500
+    distMeters >= 250 &&
+    distMeters < 300
   );
 
-  // Dispara SOMENTE 1 alerta de bipe duplo quando entrar a menos de 500m desse radar
-  if (isWithin500mAhead && !alertedRadarIds.has(nextRadar.id)) {
+  // Dispara SOMENTE 1 alerta de bipe duplo quando estiver entre 250m e 300m desse radar; fora disso não bipa
+  if (isInAlertZone && !alertedRadarIds.has(nextRadar.id)) {
     alertedRadarIds.add(nextRadar.id);
     playDoubleBeep();
   }
 
   if (heroCard) {
-    heroCard.classList.toggle("alert-danger", isWithin500mAhead);
+    heroCard.classList.toggle("alert-danger", isInAlertZone);
   }
 
   if (badgeEl) {
     if (!hasGps) {
       badgeEl.textContent = "● Referência Centro BSB (Ative o GPS)";
-    } else if (isWithin500mAhead) {
-      badgeEl.textContent = `⚠️ RADAR A MENOS DE 500M (${nextRadar.limite} KM/H)`;
+    } else if (isInAlertZone) {
+      badgeEl.textContent = `⚠️ RADAR ENTRE 250M E 300M (${nextRadar.limite} KM/H)`;
     } else if (nextRadar.isAheadInCourse) {
       badgeEl.textContent = `● Radar à frente no curso (${Math.round(nextRadar.aheadAngle)}°)`;
     } else {
