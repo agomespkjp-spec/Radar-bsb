@@ -380,7 +380,7 @@
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
-      Alerta sonoro (bip intermitente): apenas para radar <strong>à frente no curso</strong>, a menos de <strong>300m</strong> e <strong>acima do limite</strong>.
+      Alerta sonoro: <strong>1 alerta de bipe duplo</strong> ao entrar a menos de <strong>500m</strong> de radar <strong>à frente no curso</strong> (independente da velocidade).
     </div>
   </div>
 </main>
@@ -405,8 +405,10 @@ let latestUserCoords = null;
 let latestHeadingDeg = null;
 let latestSpeedKmh = 0;
 let radarSoundEnabled = true;
-let lastBeepTs = 0;
 let audioCtx = null;
+
+// Armazena os IDs dos radares para os quais o bip único já foi disparado na aproximação atual (< 500m)
+const alertedRadarIds = new Set();
 
 const safeStorage = {
   _mem: {},
@@ -556,10 +558,10 @@ async function refreshRadarsFromPardalDF() {
 function updateRadarSyncFootnote() {
   const el = document.getElementById("radar-sync-info");
   if (!el) return;
-  el.innerHTML = `${radarSyncStatus}<br>Alerta sonoro (bip intermitente): apenas <strong>à frente no curso</strong>, a menos de <strong>300m</strong> e <strong>acima do limite</strong>.`;
+  el.innerHTML = `${radarSyncStatus}<br>Alerta sonoro: <strong>1 alerta de bipe duplo</strong> ao entrar a menos de <strong>500m</strong> de radar <strong>à frente no curso</strong> (independente da velocidade).`;
 }
 
-function playIntermittentBeep() {
+function playDoubleBeep() {
   if (!radarSoundEnabled) return;
   try {
     if (!audioCtx) {
@@ -569,16 +571,12 @@ function playIntermittentBeep() {
     if (!audioCtx) return;
     if (audioCtx.state === "suspended") audioCtx.resume();
 
-    const now = Date.now();
-    if (now - lastBeepTs < 550) return;
-    lastBeepTs = now;
-
     const playTone = (freq, startOffset, duration) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sawtooth";
+      osc.type = "sine";
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startOffset);
-      gain.gain.setValueAtTime(0.26, audioCtx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.32, audioCtx.currentTime + startOffset);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startOffset + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -586,8 +584,8 @@ function playIntermittentBeep() {
       osc.stop(audioCtx.currentTime + startOffset + duration);
     };
 
-    playTone(1260, 0.00, 0.09);
-    playTone(1440, 0.16, 0.09);
+    playTone(1180, 0.00, 0.14);
+    playTone(1360, 0.20, 0.14);
   } catch (e) {}
 }
 
@@ -603,8 +601,7 @@ function toggleRadarSound() {
       }
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     } catch (e) {}
-    lastBeepTs = 0;
-    playIntermittentBeep();
+    playDoubleBeep();
   }
 }
 
@@ -678,6 +675,16 @@ function updateRadarUI() {
   const roundedSpeed = Math.round(latestSpeedKmh || 0);
   if (speedEl) speedEl.textContent = `${roundedSpeed} km/h`;
 
+  // Limpa memória de alerta para radares que já ficaram a mais de 550m (permite novo bip se passar novamente no futuro)
+  if (hasGps && alertedRadarIds.size > 0) {
+    for (const id of Array.from(alertedRadarIds)) {
+      const rObj = dfRadars.find(item => item.id === id);
+      if (!rObj || haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000 > 550) {
+        alertedRadarIds.delete(id);
+      }
+    }
+  }
+
   if (!dfRadars || dfRadars.length === 0) {
     if (heroCard) heroCard.classList.remove("alert-danger");
     if (badgeEl) badgeEl.textContent = "● Base Pardal DF";
@@ -699,32 +706,29 @@ function updateRadarUI() {
   }
 
   const distMeters = nextRadar.distKm * 1000;
-  const isOverLimit = roundedSpeed > nextRadar.limite;
 
-  // Alerta SOMENTE quando:
-  // 1) GPS ativo com curso válido e radar estritamente à frente (nextRadar.isAheadInCourse)
-  // 2) Distância menor que 300 metros (distMeters < 300)
-  // 3) Velocidade atual acima do limite permitido pelo radar (isOverLimit)
-  const shouldAlert = Boolean(
+  // Zona de aproximação: radar à frente no curso e a menos de 500 metros (independente da velocidade)
+  const isWithin500mAhead = Boolean(
     hasGps &&
     nextRadar.isAheadInCourse &&
-    distMeters < 300 &&
-    isOverLimit
+    distMeters < 500
   );
 
-  if (shouldAlert) {
-    playIntermittentBeep();
+  // Dispara SOMENTE 1 alerta de bipe duplo quando entrar a menos de 500m desse radar
+  if (isWithin500mAhead && !alertedRadarIds.has(nextRadar.id)) {
+    alertedRadarIds.add(nextRadar.id);
+    playDoubleBeep();
   }
 
   if (heroCard) {
-    heroCard.classList.toggle("alert-danger", shouldAlert);
+    heroCard.classList.toggle("alert-danger", isWithin500mAhead);
   }
 
   if (badgeEl) {
     if (!hasGps) {
       badgeEl.textContent = "● Referência Centro BSB (Ative o GPS)";
-    } else if (shouldAlert) {
-      badgeEl.textContent = `⚠️ REDUZA! LIMITE ${nextRadar.limite} KM/H`;
+    } else if (isWithin500mAhead) {
+      badgeEl.textContent = `⚠️ RADAR A MENOS DE 500M (${nextRadar.limite} KM/H)`;
     } else if (nextRadar.isAheadInCourse) {
       badgeEl.textContent = `● Radar à frente no curso (${Math.round(nextRadar.aheadAngle)}°)`;
     } else {
@@ -753,6 +757,7 @@ function toggleGPS() {
     latestUserCoords = null;
     latestHeadingDeg = null;
     latestSpeedKmh = 0;
+    alertedRadarIds.clear();
     btn.textContent = "Ativar GPS";
     btn.classList.remove("active-green");
     if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
