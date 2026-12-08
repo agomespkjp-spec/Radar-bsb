@@ -11,7 +11,7 @@
 <style>
   :root {
     --bg: #0f172a;
-    --card: rgba(15, 23, 42, 0.88);
+    --card: #131f38;
     --text: #f8fafc;
     --muted: #94a3b8;
     --border: rgba(56, 189, 248, 0.35);
@@ -28,41 +28,23 @@
 
   html, body {
     width: 100%;
-    height: 100dvh;
+    min-height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background:
-      radial-gradient(circle at 18% 15%, rgba(239, 68, 68, 0.20) 0%, transparent 45%),
-      radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.18) 0%, transparent 48%),
-      linear-gradient(160deg, #0f172a 0%, #1e293b 52%, #0f172a 100%);
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 52%, #0f172a 100%);
     color: var(--text);
     display: flex;
     flex-direction: column;
   }
 
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 24px 24px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
   header {
     flex-shrink: 0;
-    position: relative;
-    z-index: 20;
     background: linear-gradient(135deg, #0b335c 0%, #16497a 55%, #1d5a94 100%);
     color: #fff;
-    padding-top: calc(env(safe-area-inset-top, 16px) + 12px);
-    padding-left: calc(env(safe-area-inset-left, 0px) + 16px);
-    padding-right: calc(env(safe-area-inset-right, 0px) + 16px);
+    padding-top: calc(env(safe-area-inset-top, 12px) + 10px);
+    padding-left: calc(env(safe-area-inset-left, 0px) + 14px);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 14px);
     padding-bottom: 12px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
   }
@@ -73,12 +55,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
 
   .header-title-wrap h1 {
     margin: 0 0 2px 0;
-    font-size: clamp(18px, 4.6vw, 22px);
+    font-size: clamp(17px, 4.4vw, 21px);
     font-weight: 800;
     letter-spacing: -0.3px;
     line-height: 1.2;
@@ -86,7 +68,7 @@
 
   .header-title-wrap p {
     margin: 0;
-    font-size: 12px;
+    font-size: 11.5px;
     opacity: 0.9;
   }
 
@@ -102,13 +84,12 @@
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.30);
     border-radius: 999px;
-    padding: 6px 11px;
+    padding: 7px 11px;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
     white-space: nowrap;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
   .btn-pill.active-green {
@@ -125,11 +106,6 @@
 
   main {
     flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    position: relative;
-    z-index: 10;
     display: flex;
     flex-direction: column;
   }
@@ -140,7 +116,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 14px 14px calc(env(safe-area-inset-bottom, 12px) + 16px);
+    padding: 14px 14px calc(env(safe-area-inset-bottom, 12px) + 18px);
     max-width: 560px;
     width: 100%;
     margin: 0 auto;
@@ -157,17 +133,12 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
-  }
-
-  @keyframes radarDangerPulse {
-    0%, 100% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.45); border-color: #ef4444; }
-    50% { box-shadow: 0 0 36px rgba(239, 68, 68, 0.85); border-color: #fca5a5; }
   }
 
   .radar-hero-card.alert-danger {
-    background: rgba(69, 10, 10, 0.90);
-    animation: radarDangerPulse 1s infinite ease-in-out;
+    background: #450a0a;
+    border-color: #ef4444;
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.7);
   }
 
   .radar-hero-top {
@@ -199,26 +170,19 @@
     border-color: #fecaca;
   }
 
-  .radar-controls-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
   .btn-radar-sound {
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 999px;
-    padding: 5px 10px;
-    font-size: 11px;
+    padding: 6px 11px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
   .btn-radar-sound.active {
@@ -322,8 +286,8 @@
 
   .bg-status-bar {
     width: 100%;
-    background: rgba(15, 23, 42, 0.80);
-    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: #131f38;
+    border: 1px solid rgba(56, 189, 248, 0.28);
     border-radius: 14px;
     padding: 10px 14px;
     display: flex;
@@ -346,13 +310,11 @@
     height: 8px;
     border-radius: 50%;
     background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
     flex-shrink: 0;
   }
 
   .pulse-dot.off {
     background: #64748b;
-    box-shadow: none;
   }
 
   .radar-footnote {
@@ -373,7 +335,7 @@
       <p id="gps-header-status">Aguardando GPS...</p>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-wakelock" class="btn-pill active-amber" title="Mantém a tela sempre acesa">☀️ Tela Fixa</button>
+      <button type="button" id="btn-wakelock" class="btn-pill active-amber">☀️ Tela Fixa</button>
       <button type="button" id="btn-gps" class="btn-pill">Ativar GPS</button>
     </div>
   </div>
@@ -384,12 +346,10 @@
     <div id="radar-hero-card" class="radar-hero-card">
       <div class="radar-hero-top">
         <span id="radar-status-badge" class="radar-badge-status">● Monitoramento DF</span>
-        <div class="radar-controls-group">
-          <button type="button" id="btn-radar-sound" class="btn-radar-sound active">
-            <span id="radar-sound-icon">🔊</span>
-            <span id="radar-sound-label">Som: On</span>
-          </button>
-        </div>
+        <button type="button" id="btn-radar-sound" class="btn-radar-sound active">
+          <span id="radar-sound-icon">🔊</span>
+          <span id="radar-sound-label">Som: On</span>
+        </button>
       </div>
 
       <div class="radar-main-display">
@@ -418,9 +378,9 @@
     <div class="bg-status-bar">
       <div class="bg-status-indicator">
         <span id="bg-pulse-dot" class="pulse-dot off"></span>
-        <span id="bg-status-text">2º Plano: Toque na tela ou ative o GPS</span>
+        <span id="bg-status-text">2º Plano: Toque para ativar</span>
       </div>
-      <button type="button" id="btn-bg-mode" class="btn-pill" style="padding:4px 9px;font-size:10.5px;">Ativar 2º Plano</button>
+      <button type="button" id="btn-bg-mode" class="btn-pill" style="padding:5px 10px;font-size:11px;">Ativar 2º Plano</button>
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
@@ -432,765 +392,738 @@
 <audio id="bg-keepalive-audio" loop playsinline preload="none"></audio>
 
 <script>
-const STORAGE_PREFIX = "bsb_radar_only_";
-const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
+(function() {
+  const STORAGE_PREFIX = "bsb_radar_only_";
+  const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
+  const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
+  const FRONT_CONE_MAX_DEG = 28;
+  const RADAR_DIRECTION_MAX_DIFF_DEG = 45;
+  const GPS_CALIBRATION_OFFSET_METERS = -40;
 
-// Centro de referência em Brasília (DF) caso o GPS ainda não tenha fixado posição
-const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
+  let dfRadars = [];
+  let radarSyncStatus = "Sincronizando radares de Brasília (DF)...";
+  let watchId = null;
+  let bgFallbackInterval = null;
+  let lastGpsTimestamp = 0;
+  let prevGpsFix = null;
+  let latestUserCoords = null;
+  let latestHeadingDeg = null;
+  let latestSpeedKmh = 0;
+  let radarSoundEnabled = true;
+  let audioCtx = null;
+  let backgroundEngineActive = false;
+  let silentAudioUrl = null;
+  let doubleBeepWavUrl = null;
+  let wakeLockSentinel = null;
+  let wakeLockEnabled = true;
+  let gestureUnlocked = false;
 
-// Cone frontal estrito para considerar apenas radares realmente à frente no curso atual (exclui direita, esquerda e atrás)
-const FRONT_CONE_MAX_DEG = 28;
-// Tolerância máxima entre o rumo do veículo e o sentido fiscalizado do radar
-const RADAR_DIRECTION_MAX_DIFF_DEG = 45;
-// Calibração do GPS: compensa atraso/deslocamento de -40m projetando a posição 40m à frente no curso
-const GPS_CALIBRATION_OFFSET_METERS = -40;
+  const alertedRadarIds = new Set();
 
-let dfRadars = [];
-let radarSyncStatus = "Sincronizando radares de Brasília (DF)...";
-let watchId = null;
-let bgFallbackInterval = null;
-let lastGpsTimestamp = 0;
-let prevGpsFix = null;
-let latestUserCoords = null;
-let latestHeadingDeg = null;
-let latestSpeedKmh = 0;
-let radarSoundEnabled = true;
-let audioCtx = null;
-let backgroundEngineActive = false;
-let silentAudioUrl = null;
-let doubleBeepWavUrl = null;
+  const safeStorage = {
+    _mem: {},
+    get(k) {
+      try {
+        const val = window.localStorage.getItem(k);
+        if (val !== null) return val;
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(this._mem, k) ? this._mem[k] : null;
+    },
+    set(k, v) {
+      this._mem[k] = v;
+      try { window.localStorage.setItem(k, v); } catch (e) {}
+    }
+  };
 
-// Armazena os IDs dos radares para os quais o bipe duplo já foi disparado na faixa entre 250m e 300m
-const alertedRadarIds = new Set();
-
-const safeStorage = {
-  _mem: {},
-  get(k) {
-    try {
-      const val = window.localStorage.getItem(k);
-      if (val !== null) return val;
-    } catch (e) {}
-    return this._mem[k] ?? null;
-  },
-  set(k, v) {
-    this._mem[k] = v;
-    try { window.localStorage.setItem(k, v); } catch (e) {}
-  }
-};
-
-try {
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
-} catch (e) {
-  radarSoundEnabled = true;
-}
 
-function createWavBlobUrl(durationSec, renderSampleFn) {
-  try {
-    const sampleRate = 22050;
-    const numSamples = Math.floor(sampleRate * durationSec);
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-
-    const writeStr = (offset, str) => {
-      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-    };
-
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, "data");
-    view.setUint32(40, numSamples * 2, true);
-
-    for (let i = 0; i < numSamples; i++) {
-      const t = i / sampleRate;
-      const sample = Math.max(-1, Math.min(1, renderSampleFn(t)));
-      view.setInt16(44 + i * 2, sample * 32767, true);
-    }
-
-    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
-  } catch (e) {
-    return null;
-  }
-}
-
-function initEmbeddedAudioAssets() {
-  if (!silentAudioUrl) {
-    silentAudioUrl = createWavBlobUrl(2.0, (t) => Math.sin(2 * Math.PI * 1 * t) * 0.00015);
-  }
-  if (!doubleBeepWavUrl) {
-    doubleBeepWavUrl = createWavBlobUrl(0.42, (t) => {
-      if (t >= 0.0 && t < 0.14) {
-        const env = Math.exp(-t * 18);
-        return Math.sin(2 * Math.PI * 1180 * t) * 0.65 * env;
-      }
-      if (t >= 0.20 && t < 0.34) {
-        const dt = t - 0.20;
-        const env = Math.exp(-dt * 18);
-        return Math.sin(2 * Math.PI * 1360 * dt) * 0.65 * env;
-      }
-      return 0;
-    });
-  }
-}
-
-async function enableBackgroundEngine(isUserGesture = false) {
-  initEmbeddedAudioAssets();
-
-  if (isUserGesture && typeof Notification !== "undefined" && Notification.permission === "default") {
-    try { await Notification.requestPermission(); } catch (e) {}
-  }
-
-  const bgAudio = document.getElementById("bg-keepalive-audio");
-  if (bgAudio && silentAudioUrl) {
-    if (!bgAudio.src) bgAudio.src = silentAudioUrl;
-    bgAudio.volume = 0.01;
+  function createWavBlobUrl(durationSec, renderSampleFn) {
     try {
-      await bgAudio.play();
-      backgroundEngineActive = true;
+      const sampleRate = 22050;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const sample = Math.max(-1, Math.min(1, renderSampleFn(t)));
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
     } catch (e) {
-      backgroundEngineActive = false;
+      return null;
     }
   }
 
-  if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: "Monitoramento de Radares Ativo",
-        artist: "Brasília (DF) • Segundo Plano",
-        album: "Alerta 250m–300m"
+  function initEmbeddedAudioAssets() {
+    if (!silentAudioUrl) {
+      silentAudioUrl = createWavBlobUrl(2.0, (t) => Math.sin(2 * Math.PI * 1 * t) * 0.00015);
+    }
+    if (!doubleBeepWavUrl) {
+      doubleBeepWavUrl = createWavBlobUrl(0.42, (t) => {
+        if (t >= 0.0 && t < 0.14) {
+          return Math.sin(2 * Math.PI * 1180 * t) * 0.65 * Math.exp(-t * 18);
+        }
+        if (t >= 0.20 && t < 0.34) {
+          const dt = t - 0.20;
+          return Math.sin(2 * Math.PI * 1360 * dt) * 0.65 * Math.exp(-dt * 18);
+        }
+        return 0;
       });
-      navigator.mediaSession.playbackState = backgroundEngineActive ? "playing" : "paused";
-      navigator.mediaSession.setActionHandler("play", () => enableBackgroundEngine(true));
-      navigator.mediaSession.setActionHandler("pause", () => {
-        const el = document.getElementById("bg-keepalive-audio");
-        if (el) el.play().catch(() => {});
-      });
-    } catch (e) {}
+    }
   }
 
-  try {
-    if (!audioCtx) {
-      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextCls) audioCtx = new AudioContextCls();
-    }
-    if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
-  } catch (e) {}
+  async function enableBackgroundEngine(isUserGesture) {
+    initEmbeddedAudioAssets();
 
-  if (!bgFallbackInterval) {
-    bgFallbackInterval = setInterval(() => {
-      if (watchId === null || !("geolocation" in navigator)) return;
-      const now = Date.now();
-      if (now - lastGpsTimestamp > 3500) {
-        navigator.geolocation.getCurrentPosition(
-          onGpsSuccess,
-          () => {},
-          { enableHighAccuracy: true, maximumAge: 1500, timeout: 8000 }
-        );
+    if (isUserGesture && typeof Notification !== "undefined" && Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+
+    const bgAudio = document.getElementById("bg-keepalive-audio");
+    if (bgAudio && silentAudioUrl) {
+      if (!bgAudio.src) bgAudio.src = silentAudioUrl;
+      bgAudio.volume = 0.01;
+      try {
+        await bgAudio.play();
+        backgroundEngineActive = true;
+      } catch (e) {
+        backgroundEngineActive = false;
       }
-    }, 3000);
-  }
-
-  updateBackgroundStatusUI();
-}
-
-function updateBackgroundStatusUI() {
-  const dot = document.getElementById("bg-pulse-dot");
-  const text = document.getElementById("bg-status-text");
-  const btn = document.getElementById("btn-bg-mode");
-  if (!dot || !text || !btn) return;
-
-  if (backgroundEngineActive) {
-    dot.classList.remove("off");
-    text.textContent = "2º Plano Ativo (funciona com tela fechada)";
-    btn.textContent = "✓ Ativo";
-    btn.classList.add("active-green");
-  } else {
-    dot.classList.add("off");
-    text.textContent = "Toque em Ativar 2º Plano para rodar com tela fechada";
-    btn.textContent = "Ativar 2º Plano";
-    btn.classList.remove("active-green");
-  }
-}
-
-function updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone) {
-  if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
-  try {
-    if (!nextRadar) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: "Curso Livre • Sem radar à frente",
-        artist: `Velocidade: ${Math.round(latestSpeedKmh)} km/h • Brasília (DF)`,
-        album: "Radar Brasília (2º Plano)"
-      });
-      return;
     }
-    const distStr = distMeters < 1000
-      ? `${Math.round(distMeters)}m`
-      : `${(distMeters / 1000).toFixed(1)}km`;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: isInAlertZone
-        ? `⚠️ RADAR A ${distStr} • LIMITE ${nextRadar.limite} KM/H`
-        : `Radar ${nextRadar.limite} km/h a ${distStr}`,
-      artist: `${nextRadar.nome} • Sua vel: ${Math.round(latestSpeedKmh)} km/h`,
-      album: "Radar Brasília (DF)"
-    });
-  } catch (e) {}
-}
 
-function triggerBackgroundNotification(radar, distMeters) {
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  try {
-    const notif = new Notification(`⚠️ Radar à frente (${radar.limite} km/h)`, {
-      body: `Distância: ${Math.round(distMeters)}m • ${radar.nome}`,
-      tag: "radar-bsb-alert",
-      renotify: true,
-      silent: true
-    });
-    setTimeout(() => notif.close(), 6000);
-  } catch (e) {}
-}
+    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: "Monitoramento de Radares Ativo",
+          artist: "Brasília (DF) • Segundo Plano",
+          album: "Alerta 250m–300m"
+        });
+        navigator.mediaSession.playbackState = backgroundEngineActive ? "playing" : "paused";
+      } catch (e) {}
+    }
 
-function haversineKm(lat1, lon1, lat2, lon2) {
-  const toRad = deg => deg * Math.PI / 180;
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+    try {
+      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextCls) {
+        if (!audioCtx) audioCtx = new AudioContextCls();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+      }
+    } catch (e) {}
 
-function calculateBearingDeg(lat1, lon1, lat2, lon2) {
-  const toRad = deg => deg * Math.PI / 180;
-  const toDeg = rad => rad * 180 / Math.PI;
-  const phi1 = toRad(lat1);
-  const phi2 = toRad(lat2);
-  const dLambda = toRad(lon2 - lon1);
-  const y = Math.sin(dLambda) * Math.cos(phi2);
-  const x = Math.cos(phi1) * Math.sin(phi2) -
-            Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
-  return (toDeg(Math.atan2(y, x)) + 360) % 360;
-}
+    if (!bgFallbackInterval) {
+      bgFallbackInterval = setInterval(() => {
+        if (watchId === null || !("geolocation" in navigator)) return;
+        if (Date.now() - lastGpsTimestamp > 3500) {
+          navigator.geolocation.getCurrentPosition(
+            onGpsSuccess,
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 1500, timeout: 8000 }
+          );
+        }
+      }, 3000);
+    }
 
-function angularDiffDeg(a, b) {
-  const diff = Math.abs(a - b) % 360;
-  return diff > 180 ? 360 - diff : diff;
-}
-
-function projectCoordsForward(lat, lon, headingDeg, metersAhead) {
-  if (!metersAhead || typeof headingDeg !== "number" || Number.isNaN(headingDeg)) {
-    return { lat, lon };
+    updateBackgroundStatusUI();
   }
-  const R = 6371000;
-  const toRad = deg => deg * Math.PI / 180;
-  const toDeg = rad => rad * 180 / Math.PI;
-  const angularDist = metersAhead / R;
-  const brng = toRad(headingDeg);
-  const lat1 = toRad(lat);
-  const lon1 = toRad(lon);
 
-  const lat2 = Math.asin(
-    Math.sin(lat1) * Math.cos(angularDist) +
-    Math.cos(lat1) * Math.sin(angularDist) * Math.cos(brng)
-  );
-  const lon2 = lon1 + Math.atan2(
-    Math.sin(brng) * Math.sin(angularDist) * Math.cos(lat1),
-    Math.cos(angularDist) - Math.sin(lat1) * Math.sin(lat2)
-  );
-  return { lat: toDeg(lat2), lon: toDeg(lon2) };
-}
+  function updateBackgroundStatusUI() {
+    const dot = document.getElementById("bg-pulse-dot");
+    const text = document.getElementById("bg-status-text");
+    const btn = document.getElementById("btn-bg-mode");
+    if (!dot || !text || !btn) return;
 
-function applyDistanceCalibration(rawMeters) {
-  return Math.max(0, rawMeters + GPS_CALIBRATION_OFFSET_METERS);
-}
-
-function parseCsvLine(line) {
-  const result = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      inQuotes = !inQuotes;
-    } else if (ch === "," && !inQuotes) {
-      result.push(current.trim());
-      current = "";
+    if (backgroundEngineActive) {
+      dot.classList.remove("off");
+      text.textContent = "2º Plano Ativo (com tela fechada)";
+      btn.textContent = "✓ Ativo";
+      btn.classList.add("active-green");
     } else {
-      current += ch;
+      dot.classList.add("off");
+      text.textContent = "2º Plano: Toque para ativar";
+      btn.textContent = "Ativar 2º Plano";
+      btn.classList.remove("active-green");
     }
   }
-  result.push(current.trim());
-  return result;
-}
 
-function parsePardalCsvDF(csvText) {
-  const lines = csvText.split(/?
-/).filter(l => l.trim().length > 0);
-  if (lines.length < 2) return [];
-  const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
-  const idxLat = headers.indexOf("lat");
-  const idxLng = headers.indexOf("lng");
-  const idxKind = headers.indexOf("kind");
-  const idxLimit = headers.indexOf("limit_kmh");
-  const idxSource = headers.indexOf("source");
-  const idxActive = headers.indexOf("active");
-  const idxDir = headers.indexOf("direction_deg");
-
-  if (idxLat < 0 || idxLng < 0) return [];
-
-  const parsed = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = parseCsvLine(lines[i]);
-    const activeVal = idxActive >= 0 ? cols[idxActive] : "1";
-    if (activeVal === "0" || String(activeVal).toLowerCase() === "false") continue;
-
-    const lat = parseFloat(cols[idxLat]);
-    const lon = parseFloat(cols[idxLng]);
-    if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
-
-    const limitRaw = idxLimit >= 0 ? parseInt(cols[idxLimit], 10) : NaN;
-    const limite = !Number.isNaN(limitRaw) && limitRaw > 0 ? limitRaw : 60;
-    const kind = idxKind >= 0 && cols[idxKind] ? cols[idxKind] : "FIXED";
-    const source = idxSource >= 0 && cols[idxSource] ? cols[idxSource] : "DF";
-    const dirRaw = idxDir >= 0 && cols[idxDir] !== "" ? parseFloat(cols[idxDir]) : NaN;
-    const directionDeg = !Number.isNaN(dirRaw) ? ((dirRaw % 360) + 360) % 360 : null;
-
-    const kindLabel = kind === "SECTION"
-      ? "Radar de Trecho (DF)"
-      : (kind === "RED_LIGHT" ? "Avanço de Sinal / Radar (DF)" : "Radar Fixo (DF)");
-
-    parsed.push({
-      id: `DF-${i}-${lat.toFixed(5)}-${lon.toFixed(5)}`,
-      nome: kindLabel,
-      local: `Brasília - DF • ${source}${directionDeg !== null ? ` • Sentido ${Math.round(directionDeg)}°` : ""} (${lat.toFixed(4)}, ${lon.toFixed(4)})`,
-      limite,
-      lat,
-      lon,
-      directionDeg
-    });
-  }
-  return parsed;
-}
-
-async function refreshRadarsFromPardalDF() {
-  radarSyncStatus = "Sincronizando base de radares do DF...";
-  updateRadarSyncFootnote();
-
-  try {
-    const resp = await fetch(PARDAL_DF_URL, { cache: "no-store" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const text = await resp.text();
-    const list = parsePardalCsvDF(text);
-
-    dfRadars = list;
-    safeStorage.set(STORAGE_PREFIX + "cache_df", JSON.stringify(list));
-    const timeStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    safeStorage.set(STORAGE_PREFIX + "updated_at", timeStr);
-    radarSyncStatus = `${list.length} radares ativos em Brasília (DF) • Atualizado às ${timeStr}`;
-  } catch (err) {
-    let fallbackList = [];
+  function updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone) {
+    if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     try {
-      fallbackList = JSON.parse(safeStorage.get(STORAGE_PREFIX + "cache_df") || "[]");
-    } catch (e) {
-      fallbackList = [];
-    }
-    dfRadars = Array.isArray(fallbackList) ? fallbackList : [];
-    const cachedTime = safeStorage.get(STORAGE_PREFIX + "updated_at");
-    radarSyncStatus = dfRadars.length > 0
-      ? `Modo offline: ${dfRadars.length} radares do DF em cache (${cachedTime || "salvo"})`
-      : "Sem conexão para baixar radares de Brasília (DF)";
-  }
-
-  updateRadarSyncFootnote();
-  updateRadarUI();
-}
-
-function updateRadarSyncFootnote() {
-  const el = document.getElementById("radar-sync-info");
-  if (!el) return;
-  el.innerHTML = `${radarSyncStatus}<br>Calibração GPS: <strong>${GPS_CALIBRATION_OFFSET_METERS}m</strong> • Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (inclusive em 2º plano).`;
-}
-
-function playDoubleBeep() {
-  if (!radarSoundEnabled) return;
-  initEmbeddedAudioAssets();
-
-  if (doubleBeepWavUrl) {
-    try {
-      const alertAudio = new Audio(doubleBeepWavUrl);
-      alertAudio.volume = 1.0;
-      alertAudio.play().catch(() => {});
+      if (!nextRadar) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: "Curso Livre • Sem radar à frente",
+          artist: "Velocidade: " + Math.round(latestSpeedKmh) + " km/h • Brasília (DF)",
+          album: "Radar Brasília (2º Plano)"
+        });
+        return;
+      }
+      const distStr = distMeters < 1000
+        ? Math.round(distMeters) + "m"
+        : (distMeters / 1000).toFixed(1) + "km";
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: isInAlertZone
+          ? "⚠️ RADAR A " + distStr + " • LIMITE " + nextRadar.limite + " KM/H"
+          : "Radar " + nextRadar.limite + " km/h a " + distStr,
+        artist: nextRadar.nome + " • Sua vel: " + Math.round(latestSpeedKmh) + " km/h",
+        album: "Radar Brasília (DF)"
+      });
     } catch (e) {}
   }
 
-  try {
-    if (!audioCtx) {
+  function triggerBackgroundNotification(radar, distMeters) {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    try {
+      const notif = new Notification("⚠️ Radar à frente (" + radar.limite + " km/h)", {
+        body: "Distância: " + Math.round(distMeters) + "m • " + radar.nome,
+        tag: "radar-bsb-alert",
+        renotify: true,
+        silent: true
+      });
+      setTimeout(() => notif.close(), 6000);
+    } catch (e) {}
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = deg => deg * Math.PI / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calculateBearingDeg(lat1, lon1, lat2, lon2) {
+    const toRad = deg => deg * Math.PI / 180;
+    const toDeg = rad => rad * 180 / Math.PI;
+    const phi1 = toRad(lat1);
+    const phi2 = toRad(lat2);
+    const dLambda = toRad(lon2 - lon1);
+    const y = Math.sin(dLambda) * Math.cos(phi2);
+    const x = Math.cos(phi1) * Math.sin(phi2) -
+              Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function angularDiffDeg(a, b) {
+    const diff = Math.abs(a - b) % 360;
+    return diff > 180 ? 360 - diff : diff;
+  }
+
+  function projectCoordsForward(lat, lon, headingDeg, metersAhead) {
+    if (!metersAhead || typeof headingDeg !== "number" || Number.isNaN(headingDeg)) {
+      return { lat, lon };
+    }
+    const R = 6371000;
+    const toRad = deg => deg * Math.PI / 180;
+    const toDeg = rad => rad * 180 / Math.PI;
+    const angularDist = metersAhead / R;
+    const brng = toRad(headingDeg);
+    const lat1 = toRad(lat);
+    const lon1 = toRad(lon);
+
+    const lat2 = Math.asin(
+      Math.sin(lat1) * Math.cos(angularDist) +
+      Math.cos(lat1) * Math.sin(angularDist) * Math.cos(brng)
+    );
+    const lon2 = lon1 + Math.atan2(
+      Math.sin(brng) * Math.sin(angularDist) * Math.cos(lat1),
+      Math.cos(angularDist) - Math.sin(lat1) * Math.sin(lat2)
+    );
+    return { lat: toDeg(lat2), lon: toDeg(lon2) };
+  }
+
+  function applyDistanceCalibration(rawMeters) {
+    return Math.max(0, rawMeters + GPS_CALIBRATION_OFFSET_METERS);
+  }
+
+  function parseCsvLine(line) {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line.charAt(i);
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === "," && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  function parsePardalCsvDF(csvText) {
+    const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) return [];
+    const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+    const idxLat = headers.indexOf("lat");
+    const idxLng = headers.indexOf("lng");
+    const idxKind = headers.indexOf("kind");
+    const idxLimit = headers.indexOf("limit_kmh");
+    const idxSource = headers.indexOf("source");
+    const idxActive = headers.indexOf("active");
+    const idxDir = headers.indexOf("direction_deg");
+
+    if (idxLat < 0 || idxLng < 0) return [];
+
+    const parsed = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const activeVal = idxActive >= 0 ? cols[idxActive] : "1";
+      if (activeVal === "0" || String(activeVal).toLowerCase() === "false") continue;
+
+      const lat = parseFloat(cols[idxLat]);
+      const lon = parseFloat(cols[idxLng]);
+      if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+
+      const limitRaw = idxLimit >= 0 ? parseInt(cols[idxLimit], 10) : NaN;
+      const limite = !Number.isNaN(limitRaw) && limitRaw > 0 ? limitRaw : 60;
+      const kind = idxKind >= 0 && cols[idxKind] ? cols[idxKind] : "FIXED";
+      const source = idxSource >= 0 && cols[idxSource] ? cols[idxSource] : "DF";
+      const dirRaw = idxDir >= 0 && cols[idxDir] !== "" ? parseFloat(cols[idxDir]) : NaN;
+      const directionDeg = !Number.isNaN(dirRaw) ? ((dirRaw % 360) + 360) % 360 : null;
+
+      const kindLabel = kind === "SECTION"
+        ? "Radar de Trecho (DF)"
+        : (kind === "RED_LIGHT" ? "Avanço de Sinal / Radar (DF)" : "Radar Fixo (DF)");
+
+      parsed.push({
+        id: "DF-" + i + "-" + lat.toFixed(5) + "-" + lon.toFixed(5),
+        nome: kindLabel,
+        local: "Brasília - DF • " + source + (directionDeg !== null ? " • Sentido " + Math.round(directionDeg) + "°" : "") + " (" + lat.toFixed(4) + ", " + lon.toFixed(4) + ")",
+        limite,
+        lat,
+        lon,
+        directionDeg
+      });
+    }
+    return parsed;
+  }
+
+  async function refreshRadarsFromPardalDF() {
+    radarSyncStatus = "Sincronizando base de radares do DF...";
+    updateRadarSyncFootnote();
+
+    try {
+      const resp = await fetch(PARDAL_DF_URL, { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const text = await resp.text();
+      const list = parsePardalCsvDF(text);
+
+      dfRadars = list;
+      safeStorage.set(STORAGE_PREFIX + "cache_df", JSON.stringify(list));
+      const timeStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      safeStorage.set(STORAGE_PREFIX + "updated_at", timeStr);
+      radarSyncStatus = list.length + " radares ativos em Brasília (DF) • Atualizado às " + timeStr;
+    } catch (err) {
+      let fallbackList = [];
+      try {
+        fallbackList = JSON.parse(safeStorage.get(STORAGE_PREFIX + "cache_df") || "[]");
+      } catch (e) {
+        fallbackList = [];
+      }
+      dfRadars = Array.isArray(fallbackList) ? fallbackList : [];
+      const cachedTime = safeStorage.get(STORAGE_PREFIX + "updated_at");
+      radarSyncStatus = dfRadars.length > 0
+        ? "Modo offline: " + dfRadars.length + " radares do DF em cache (" + (cachedTime || "salvo") + ")"
+        : "Sem conexão para baixar radares de Brasília (DF)";
+    }
+
+    updateRadarSyncFootnote();
+    updateRadarUI();
+  }
+
+  function updateRadarSyncFootnote() {
+    const el = document.getElementById("radar-sync-info");
+    if (!el) return;
+    el.innerHTML = radarSyncStatus + "<br>Calibração GPS: <strong>" + GPS_CALIBRATION_OFFSET_METERS + "m</strong> • Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong>.";
+  }
+
+  function playDoubleBeep() {
+    if (!radarSoundEnabled) return;
+    initEmbeddedAudioAssets();
+
+    if (doubleBeepWavUrl) {
+      try {
+        const alertAudio = new Audio(doubleBeepWavUrl);
+        alertAudio.volume = 1.0;
+        alertAudio.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    try {
       const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextCls) audioCtx = new AudioContextCls();
+      if (AudioContextCls) {
+        if (!audioCtx) audioCtx = new AudioContextCls();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const playTone = (freq, startOffset, duration) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startOffset);
+          gain.gain.setValueAtTime(0.32, audioCtx.currentTime + startOffset);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + startOffset);
+          osc.stop(audioCtx.currentTime + startOffset + duration);
+        };
+
+        playTone(1180, 0.00, 0.14);
+        playTone(1360, 0.20, 0.14);
+      }
+    } catch (e) {}
+
+    if ("vibrate" in navigator && typeof navigator.vibrate === "function") {
+      try { navigator.vibrate([160, 90, 160]); } catch (e) {}
     }
-    if (!audioCtx) return;
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    const playTone = (freq, startOffset, duration) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startOffset);
-      gain.gain.setValueAtTime(0.32, audioCtx.currentTime + startOffset);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startOffset + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + startOffset);
-      osc.stop(audioCtx.currentTime + startOffset + duration);
-    };
-
-    playTone(1180, 0.00, 0.14);
-    playTone(1360, 0.20, 0.14);
-  } catch (e) {}
-
-  if ("vibrate" in navigator) {
-    try { navigator.vibrate([160, 90, 160]); } catch (e) {}
   }
-}
 
-function toggleRadarSound() {
-  radarSoundEnabled = !radarSoundEnabled;
-  safeStorage.set(STORAGE_PREFIX + "sound", radarSoundEnabled ? "1" : "0");
-  syncRadarSoundButton();
-  enableBackgroundEngine(true);
-  if (radarSoundEnabled) {
-    playDoubleBeep();
-  }
-}
-
-function syncRadarSoundButton() {
-  const btn = document.getElementById("btn-radar-sound");
-  const icon = document.getElementById("radar-sound-icon");
-  const label = document.getElementById("radar-sound-label");
-  if (!btn || !icon || !label) return;
-  btn.classList.toggle("active", radarSoundEnabled);
-  icon.textContent = radarSoundEnabled ? "🔊" : "🔇";
-  label.textContent = radarSoundEnabled ? "Som: On" : "Som: Off";
-}
-
-function findNextRadarAhead(refCoords, headingDeg, hasGps) {
-  if (!dfRadars || dfRadars.length === 0) return null;
-
-  const hasValidCourse = hasGps && typeof headingDeg === "number" && !Number.isNaN(headingDeg);
-  const calibratedCoords = hasValidCourse
-    ? projectCoordsForward(refCoords.lat, refCoords.lon, headingDeg, Math.abs(GPS_CALIBRATION_OFFSET_METERS))
-    : refCoords;
-
-  let bestAhead = null;
-  let bestAheadDist = Infinity;
-  let bestNearest = null;
-  let bestNearestDist = Infinity;
-
-  for (let i = 0; i < dfRadars.length; i++) {
-    const r = dfRadars[i];
-    const rawDistMeters = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon) * 1000;
-    const distKm = (hasGps ? applyDistanceCalibration(rawDistMeters) : rawDistMeters) / 1000;
-
-    if (distKm < bestNearestDist) {
-      bestNearestDist = distKm;
-      bestNearest = { ...r, distKm, isAheadInCourse: false };
+  function toggleRadarSound() {
+    radarSoundEnabled = !radarSoundEnabled;
+    safeStorage.set(STORAGE_PREFIX + "sound", radarSoundEnabled ? "1" : "0");
+    syncRadarSoundButton();
+    enableBackgroundEngine(true);
+    if (radarSoundEnabled) {
+      playDoubleBeep();
     }
+  }
 
-    if (hasValidCourse && distKm <= 10.0) {
-      const bearingRaw = calculateBearingDeg(refCoords.lat, refCoords.lon, r.lat, r.lon);
-      const aheadAngleRaw = angularDiffDeg(headingDeg, bearingRaw);
-      const bearingCal = calculateBearingDeg(calibratedCoords.lat, calibratedCoords.lon, r.lat, r.lon);
-      const aheadAngleCal = angularDiffDeg(headingDeg, bearingCal);
-      const aheadAngle = Math.min(aheadAngleRaw, aheadAngleCal);
+  function syncRadarSoundButton() {
+    const btn = document.getElementById("btn-radar-sound");
+    const icon = document.getElementById("radar-sound-icon");
+    const label = document.getElementById("radar-sound-label");
+    if (!btn || !icon || !label) return;
+    btn.classList.toggle("active", radarSoundEnabled);
+    icon.textContent = radarSoundEnabled ? "🔊" : "🔇";
+    label.textContent = radarSoundEnabled ? "Som: On" : "Som: Off";
+  }
 
-      if (aheadAngle <= FRONT_CONE_MAX_DEG) {
-        const isDirectionCompatible = (r.directionDeg === null) ||
-          (angularDiffDeg(headingDeg, r.directionDeg) <= RADAR_DIRECTION_MAX_DIFF_DEG);
+  function findNextRadarAhead(refCoords, headingDeg, hasGps) {
+    if (!dfRadars || dfRadars.length === 0) return null;
 
-        if (isDirectionCompatible && distKm < bestAheadDist) {
-          bestAheadDist = distKm;
-          bestAhead = { ...r, distKm, isAheadInCourse: true, aheadAngle };
+    const hasValidCourse = hasGps && typeof headingDeg === "number" && !Number.isNaN(headingDeg);
+    const calibratedCoords = hasValidCourse
+      ? projectCoordsForward(refCoords.lat, refCoords.lon, headingDeg, Math.abs(GPS_CALIBRATION_OFFSET_METERS))
+      : refCoords;
+
+    let bestAhead = null;
+    let bestAheadDist = Infinity;
+    let bestNearest = null;
+    let bestNearestDist = Infinity;
+
+    for (let i = 0; i < dfRadars.length; i++) {
+      const r = dfRadars[i];
+      const rawDistMeters = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon) * 1000;
+      const distKm = (hasGps ? applyDistanceCalibration(rawDistMeters) : rawDistMeters) / 1000;
+
+      if (distKm < bestNearestDist) {
+        bestNearestDist = distKm;
+        bestNearest = Object.assign({}, r, { distKm, isAheadInCourse: false });
+      }
+
+      if (hasValidCourse && distKm <= 10.0) {
+        const bearingRaw = calculateBearingDeg(refCoords.lat, refCoords.lon, r.lat, r.lon);
+        const aheadAngleRaw = angularDiffDeg(headingDeg, bearingRaw);
+        const bearingCal = calculateBearingDeg(calibratedCoords.lat, calibratedCoords.lon, r.lat, r.lon);
+        const aheadAngleCal = angularDiffDeg(headingDeg, bearingCal);
+        const aheadAngle = Math.min(aheadAngleRaw, aheadAngleCal);
+
+        if (aheadAngle <= FRONT_CONE_MAX_DEG) {
+          const isDirectionCompatible = (r.directionDeg === null) ||
+            (angularDiffDeg(headingDeg, r.directionDeg) <= RADAR_DIRECTION_MAX_DIFF_DEG);
+
+          if (isDirectionCompatible && distKm < bestAheadDist) {
+            bestAheadDist = distKm;
+            bestAhead = Object.assign({}, r, { distKm, isAheadInCourse: true, aheadAngle });
+          }
         }
       }
     }
+
+    return hasValidCourse ? bestAhead : bestNearest;
   }
 
-  if (hasValidCourse) {
-    return bestAhead;
-  }
+  function updateRadarUI() {
+    const hasGps = Boolean(latestUserCoords);
+    const refCoords = latestUserCoords || DEFAULT_BSB_COORDS;
+    const nextRadar = findNextRadarAhead(refCoords, latestHeadingDeg, hasGps);
 
-  return bestNearest;
-}
+    const heroCard = document.getElementById("radar-hero-card");
+    const badgeEl = document.getElementById("radar-status-badge");
+    const limitEl = document.getElementById("radar-next-limit");
+    const titleEl = document.getElementById("radar-next-title");
+    const subEl = document.getElementById("radar-next-sub");
+    const distEl = document.getElementById("radar-next-dist");
+    const speedEl = document.getElementById("radar-current-speed");
 
-function updateRadarUI() {
-  const hasGps = Boolean(latestUserCoords);
-  const refCoords = latestUserCoords || DEFAULT_BSB_COORDS;
-  const nextRadar = findNextRadarAhead(refCoords, latestHeadingDeg, hasGps);
+    const roundedSpeed = Math.round(latestSpeedKmh || 0);
+    if (speedEl) speedEl.textContent = roundedSpeed + " km/h";
 
-  const heroCard = document.getElementById("radar-hero-card");
-  const badgeEl = document.getElementById("radar-status-badge");
-  const limitEl = document.getElementById("radar-next-limit");
-  const titleEl = document.getElementById("radar-next-title");
-  const subEl = document.getElementById("radar-next-sub");
-  const distEl = document.getElementById("radar-next-dist");
-  const speedEl = document.getElementById("radar-current-speed");
+    if (hasGps && alertedRadarIds.size > 0) {
+      Array.from(alertedRadarIds).forEach(id => {
+        const rObj = dfRadars.find(item => item.id === id);
+        if (!rObj || applyDistanceCalibration(haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000) > 350) {
+          alertedRadarIds.delete(id);
+        }
+      });
+    }
 
-  const roundedSpeed = Math.round(latestSpeedKmh || 0);
-  if (speedEl) speedEl.textContent = `${roundedSpeed} km/h`;
+    if (!dfRadars || dfRadars.length === 0) {
+      if (heroCard) heroCard.classList.remove("alert-danger");
+      if (badgeEl) badgeEl.textContent = "● Base Pardal DF";
+      if (limitEl) limitEl.textContent = "--";
+      if (titleEl) titleEl.textContent = "Carregando radares de Brasília (DF)...";
+      if (subEl) subEl.textContent = "Aguardando sincronização com Murkiriel/pardal";
+      if (distEl) distEl.textContent = "--";
+      return;
+    }
 
-  if (hasGps && alertedRadarIds.size > 0) {
-    for (const id of Array.from(alertedRadarIds)) {
-      const rObj = dfRadars.find(item => item.id === id);
-      if (!rObj || applyDistanceCalibration(haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000) > 350) {
-        alertedRadarIds.delete(id);
+    if (!nextRadar) {
+      if (heroCard) heroCard.classList.remove("alert-danger");
+      if (badgeEl) badgeEl.textContent = "● Curso Livre à Frente";
+      if (limitEl) limitEl.textContent = "--";
+      if (titleEl) titleEl.textContent = "Nenhum radar à frente no curso atual";
+      if (subEl) subEl.textContent = "Rumo atual " + Math.round(latestHeadingDeg) + "° • Radares laterais ou atrás ignorados";
+      if (distEl) distEl.textContent = "--";
+      updateLockScreenMetadata(null, 0, false);
+      return;
+    }
+
+    const distMeters = nextRadar.distKm * 1000;
+    const isInAlertZone = Boolean(
+      hasGps &&
+      nextRadar.isAheadInCourse &&
+      distMeters >= 250 &&
+      distMeters < 300
+    );
+
+    if (isInAlertZone && !alertedRadarIds.has(nextRadar.id)) {
+      alertedRadarIds.add(nextRadar.id);
+      playDoubleBeep();
+      triggerBackgroundNotification(nextRadar, distMeters);
+    }
+
+    updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone);
+
+    if (heroCard) {
+      heroCard.classList.toggle("alert-danger", isInAlertZone);
+    }
+
+    if (badgeEl) {
+      if (!hasGps) {
+        badgeEl.textContent = "● Referência Centro BSB (Ative o GPS)";
+      } else if (isInAlertZone) {
+        badgeEl.textContent = "⚠️ RADAR ENTRE 250M E 300M (" + nextRadar.limite + " KM/H)";
+      } else if (nextRadar.isAheadInCourse) {
+        badgeEl.textContent = "● Radar à frente no curso (" + Math.round(nextRadar.aheadAngle) + "°)";
+      } else {
+        badgeEl.textContent = "● Aguardando deslocamento para detectar curso";
       }
     }
-  }
 
-  if (!dfRadars || dfRadars.length === 0) {
-    if (heroCard) heroCard.classList.remove("alert-danger");
-    if (badgeEl) badgeEl.textContent = "● Base Pardal DF";
-    if (limitEl) limitEl.textContent = "--";
-    if (titleEl) titleEl.textContent = "Carregando radares de Brasília (DF)...";
-    if (subEl) subEl.textContent = "Aguardando sincronização com Murkiriel/pardal";
-    if (distEl) distEl.textContent = "--";
-    return;
-  }
-
-  if (!nextRadar) {
-    if (heroCard) heroCard.classList.remove("alert-danger");
-    if (badgeEl) badgeEl.textContent = "● Curso Livre à Frente";
-    if (limitEl) limitEl.textContent = "--";
-    if (titleEl) titleEl.textContent = "Nenhum radar à frente no curso atual";
-    if (subEl) subEl.textContent = `Rumo atual ${Math.round(latestHeadingDeg)}° • Radares laterais ou atrás ignorados`;
-    if (distEl) distEl.textContent = "--";
-    updateLockScreenMetadata(null, 0, false);
-    return;
-  }
-
-  const distMeters = nextRadar.distKm * 1000;
-
-  const isInAlertZone = Boolean(
-    hasGps &&
-    nextRadar.isAheadInCourse &&
-    distMeters >= 250 &&
-    distMeters < 300
-  );
-
-  if (isInAlertZone && !alertedRadarIds.has(nextRadar.id)) {
-    alertedRadarIds.add(nextRadar.id);
-    playDoubleBeep();
-    triggerBackgroundNotification(nextRadar, distMeters);
-  }
-
-  updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone);
-
-  if (heroCard) {
-    heroCard.classList.toggle("alert-danger", isInAlertZone);
-  }
-
-  if (badgeEl) {
-    if (!hasGps) {
-      badgeEl.textContent = "● Referência Centro BSB (Ative o GPS)";
-    } else if (isInAlertZone) {
-      badgeEl.textContent = `⚠️ RADAR ENTRE 250M E 300M (${nextRadar.limite} KM/H)`;
-    } else if (nextRadar.isAheadInCourse) {
-      badgeEl.textContent = `● Radar à frente no curso (${Math.round(nextRadar.aheadAngle)}°)`;
-    } else {
-      badgeEl.textContent = "● Aguardando deslocamento para detectar curso";
+    if (limitEl) limitEl.textContent = String(nextRadar.limite);
+    if (titleEl) titleEl.textContent = nextRadar.nome;
+    if (subEl) subEl.textContent = nextRadar.local;
+    if (distEl) {
+      distEl.textContent = nextRadar.distKm < 1
+        ? Math.round(distMeters) + " m"
+        : nextRadar.distKm.toFixed(1).replace(".", ",") + " km";
     }
   }
 
-  if (limitEl) limitEl.textContent = String(nextRadar.limite);
-  if (titleEl) titleEl.textContent = nextRadar.nome;
-  if (subEl) subEl.textContent = nextRadar.local;
-  if (distEl) {
-    distEl.textContent = nextRadar.distKm < 1
-      ? `${Math.round(distMeters)} m`
-      : `${nextRadar.distKm.toFixed(1).replace(".", ",")} km`;
+  function toggleGPS(isUserClick) {
+    const btn = document.getElementById("btn-gps");
+    const headerStatus = document.getElementById("gps-header-status");
+
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      prevGpsFix = null;
+      latestUserCoords = null;
+      latestHeadingDeg = null;
+      latestSpeedKmh = 0;
+      alertedRadarIds.clear();
+      if (btn) {
+        btn.textContent = "Ativar GPS";
+        btn.classList.remove("active-green");
+      }
+      if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
+      updateRadarUI();
+      return;
+    }
+
+    if (!("geolocation" in navigator)) {
+      if (headerStatus) headerStatus.textContent = "Navegador sem suporte a GPS";
+      return;
+    }
+
+    if (isUserClick) {
+      enableBackgroundEngine(true);
+    }
+
+    if (btn) {
+      btn.textContent = "GPS Ativo";
+      btn.classList.add("active-green");
+    }
+    if (headerStatus) headerStatus.textContent = "Buscando sinal de satélite em Brasília...";
+
+    watchId = navigator.geolocation.watchPosition(
+      onGpsSuccess,
+      onGpsError,
+      { enableHighAccuracy: true, maximumAge: 1500, timeout: 15000 }
+    );
   }
-}
 
-function toggleGPS(isUserClick = false) {
-  const btn = document.getElementById("btn-gps");
-  const headerStatus = document.getElementById("gps-header-status");
+  function onGpsSuccess(position) {
+    const userLat = position.coords.latitude;
+    const userLon = position.coords.longitude;
+    const accuracy = Math.round(position.coords.accuracy);
+    const nowTs = position.timestamp || Date.now();
+    lastGpsTimestamp = Date.now();
 
-  if (watchId !== null) {
-    navigator.geolocation.clearWatch(watchId);
-    watchId = null;
-    prevGpsFix = null;
-    latestUserCoords = null;
-    latestHeadingDeg = null;
-    latestSpeedKmh = 0;
-    alertedRadarIds.clear();
+    let speedKmh = 0;
+    if (typeof position.coords.speed === "number" && !Number.isNaN(position.coords.speed) && position.coords.speed >= 0) {
+      speedKmh = position.coords.speed * 3.6;
+    } else if (prevGpsFix && nowTs > prevGpsFix.ts) {
+      const dtHours = (nowTs - prevGpsFix.ts) / 3600000;
+      const distDeltaKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+      if (dtHours > 0 && distDeltaKm > 0.003) {
+        speedKmh = distDeltaKm / dtHours;
+      }
+    }
+    if (speedKmh < 2.5) speedKmh = 0;
+
+    if (typeof position.coords.heading === "number" && !Number.isNaN(position.coords.heading) && position.coords.heading >= 0 && speedKmh >= 4) {
+      latestHeadingDeg = position.coords.heading;
+    } else if (prevGpsFix) {
+      const movedKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+      if (movedKm > 0.008) {
+        latestHeadingDeg = calculateBearingDeg(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+      }
+    }
+
+    prevGpsFix = { lat: userLat, lon: userLon, ts: nowTs };
+    latestUserCoords = { lat: userLat, lon: userLon };
+    latestSpeedKmh = speedKmh;
+
+    const headerStatus = document.getElementById("gps-header-status");
+    if (headerStatus) {
+      const headingText = latestHeadingDeg !== null ? " • Rumo " + Math.round(latestHeadingDeg) + "°" : "";
+      headerStatus.textContent = "GPS ativo (±" + accuracy + "m • Cal. " + GPS_CALIBRATION_OFFSET_METERS + "m)" + headingText;
+    }
+
+    updateRadarUI();
+  }
+
+  function onGpsError(err) {
+    const btn = document.getElementById("btn-gps");
+    const headerStatus = document.getElementById("gps-header-status");
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
     if (btn) {
       btn.textContent = "Ativar GPS";
       btn.classList.remove("active-green");
     }
-    if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
+
+    let msg = "Erro ao obter GPS.";
+    if (err && err.code === 1) msg = "Permissão de GPS bloqueada (use HTTPS e libere localização).";
+    else if (err && err.code === 2) msg = "Sinal de GPS indisponível no momento.";
+    else if (err && err.code === 3) msg = "Tempo esgotado buscando sinal GPS.";
+
+    if (headerStatus) headerStatus.textContent = msg;
     updateRadarUI();
-    return;
   }
 
-  if (!("geolocation" in navigator)) {
-    if (headerStatus) headerStatus.textContent = "Navegador sem suporte a GPS";
-    return;
-  }
-
-  if (isUserClick) {
-    enableBackgroundEngine(true);
-  }
-
-  if (btn) {
-    btn.textContent = "GPS Ativo";
-    btn.classList.add("active-green");
-  }
-  if (headerStatus) headerStatus.textContent = "Buscando sinal de satélite em Brasília...";
-
-  watchId = navigator.geolocation.watchPosition(
-    onGpsSuccess,
-    onGpsError,
-    { enableHighAccuracy: true, maximumAge: 1500, timeout: 15000 }
-  );
-}
-
-function onGpsSuccess(position) {
-  const userLat = position.coords.latitude;
-  const userLon = position.coords.longitude;
-  const accuracy = Math.round(position.coords.accuracy);
-  const nowTs = position.timestamp || Date.now();
-  lastGpsTimestamp = Date.now();
-
-  let speedKmh = 0;
-  if (typeof position.coords.speed === "number" && !Number.isNaN(position.coords.speed) && position.coords.speed >= 0) {
-    speedKmh = position.coords.speed * 3.6;
-  } else if (prevGpsFix && nowTs > prevGpsFix.ts) {
-    const dtHours = (nowTs - prevGpsFix.ts) / 3600000;
-    const distDeltaKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
-    if (dtHours > 0 && distDeltaKm > 0.003) {
-      speedKmh = distDeltaKm / dtHours;
-    }
-  }
-  if (speedKmh < 2.5) speedKmh = 0;
-
-  if (typeof position.coords.heading === "number" && !Number.isNaN(position.coords.heading) && position.coords.heading >= 0 && speedKmh >= 4) {
-    latestHeadingDeg = position.coords.heading;
-  } else if (prevGpsFix) {
-    const movedKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
-    if (movedKm > 0.008) {
-      latestHeadingDeg = calculateBearingDeg(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
-    }
-  }
-
-  prevGpsFix = { lat: userLat, lon: userLon, ts: nowTs };
-  latestUserCoords = { lat: userLat, lon: userLon };
-  latestSpeedKmh = speedKmh;
-
-  const headerStatus = document.getElementById("gps-header-status");
-  if (headerStatus) {
-    const headingText = latestHeadingDeg !== null ? ` • Rumo ${Math.round(latestHeadingDeg)}°` : "";
-    headerStatus.textContent = `GPS ativo (±${accuracy}m • Cal. ${GPS_CALIBRATION_OFFSET_METERS}m)${headingText}`;
-  }
-
-  updateRadarUI();
-}
-
-function onGpsError(err) {
-  const btn = document.getElementById("btn-gps");
-  const headerStatus = document.getElementById("gps-header-status");
-  if (watchId !== null) {
-    navigator.geolocation.clearWatch(watchId);
-    watchId = null;
-  }
-  if (btn) {
-    btn.textContent = "Ativar GPS";
-    btn.classList.remove("active-green");
-  }
-
-  let msg = "Erro ao obter GPS.";
-  if (err && err.code === 1) msg = "Permissão de GPS bloqueada (use HTTPS e libere localização).";
-  else if (err && err.code === 2) msg = "Sinal de GPS indisponível no momento.";
-  else if (err && err.code === 3) msg = "Tempo esgotado buscando sinal GPS.";
-
-  if (headerStatus) headerStatus.textContent = msg;
-  updateRadarUI();
-}
-
-let wakeLockSentinel = null;
-let wakeLockEnabled = true;
-
-async function requestScreenWakeLock() {
-  if (!wakeLockEnabled) return;
-  try {
-    if ("wakeLock" in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
-      if (wakeLockSentinel && !wakeLockSentinel.released) return;
-      wakeLockSentinel = await navigator.wakeLock.request("screen");
-      wakeLockSentinel.addEventListener("release", updateWakeLockUI);
+  async function requestScreenWakeLock() {
+    if (!wakeLockEnabled) return;
+    try {
+      if ("wakeLock" in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
+        if (wakeLockSentinel && !wakeLockSentinel.released) return;
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+        wakeLockSentinel.addEventListener("release", updateWakeLockUI);
+        updateWakeLockUI();
+      }
+    } catch (e) {
       updateWakeLockUI();
     }
-  } catch (e) {
-    updateWakeLockUI();
   }
-}
 
-async function toggleWakeLock() {
-  wakeLockEnabled = !wakeLockEnabled;
-  if (wakeLockEnabled) {
-    await requestScreenWakeLock();
-  } else {
-    try {
-      if (wakeLockSentinel) {
-        await wakeLockSentinel.release();
-        wakeLockSentinel = null;
+  async function toggleWakeLock() {
+    wakeLockEnabled = !wakeLockEnabled;
+    if (wakeLockEnabled) {
+      await requestScreenWakeLock();
+    } else {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+      updateWakeLockUI();
+    }
+  }
+
+  function updateWakeLockUI() {
+    const btn = document.getElementById("btn-wakelock");
+    if (!btn) return;
+    const isLocked = wakeLockEnabled && wakeLockSentinel && !wakeLockSentinel.released;
+    btn.classList.toggle("active-amber", wakeLockEnabled);
+    btn.innerHTML = wakeLockEnabled
+      ? (isLocked ? "☀️ Tela Fixa" : "☀️ Tela Ativa")
+      : "🌙 Tela Normal";
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (wakeLockEnabled) requestScreenWakeLock();
+    } else {
+      const bgAudio = document.getElementById("bg-keepalive-audio");
+      if (bgAudio && silentAudioUrl && bgAudio.paused) {
+        bgAudio.play().catch(() => {});
       }
-    } catch (e) {}
-    updateWakeLockUI();
-  }
-}
-
-function updateWakeLockUI() {
-  const btn = document.getElementById("btn-wakelock");
-  if (!btn) return;
-  const isLocked = wakeLockEnabled && wakeLockSentinel && !wakeLockSentinel.released;
-  btn.classList.toggle("active-amber", wakeLockEnabled);
-  btn.innerHTML = wakeLockEnabled
-    ? (isLocked ? "☀️ Tela Fixa" : "☀️ Tela Ativa")
-    : "🌙 Tela Normal";
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    if (wakeLockEnabled) requestScreenWakeLock();
-  } else {
-    const bgAudio = document.getElementById("bg-keepalive-audio");
-    if (bgAudio && silentAudioUrl && bgAudio.paused) {
-      bgAudio.play().catch(() => {});
     }
-  }
-});
+  });
 
-let gestureUnlocked = false;
-["touchstart", "click"].forEach(evt => {
-  document.addEventListener(evt, () => {
-    if (!gestureUnlocked) {
-      gestureUnlocked = true;
-      enableBackgroundEngine(true);
-    }
-    if (wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released)) {
-      requestScreenWakeLock();
-    }
-  }, { passive: true });
-});
+  ["touchstart", "click"].forEach(evt => {
+    document.addEventListener(evt, () => {
+      if (!gestureUnlocked) {
+        gestureUnlocked = true;
+        enableBackgroundEngine(true);
+      }
+      if (wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released)) {
+        requestScreenWakeLock();
+      }
+    }, { passive: true });
+  });
 
-function bindAllControls() {
   const btnWake = document.getElementById("btn-wakelock");
   const btnGps = document.getElementById("btn-gps");
   const btnSound = document.getElementById("btn-radar-sound");
@@ -1200,13 +1133,12 @@ function bindAllControls() {
   if (btnGps) btnGps.addEventListener("click", () => toggleGPS(true));
   if (btnSound) btnSound.addEventListener("click", () => toggleRadarSound());
   if (btnBg) btnBg.addEventListener("click", () => enableBackgroundEngine(true));
-}
 
-bindAllControls();
-syncRadarSoundButton();
-requestScreenWakeLock();
-refreshRadarsFromPardalDF();
-toggleGPS(false);
+  syncRadarSoundButton();
+  requestScreenWakeLock();
+  refreshRadarsFromPardalDF();
+  toggleGPS(false);
+})();
 </script>
 </body>
 </html>
