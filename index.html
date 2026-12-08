@@ -11,7 +11,7 @@
 <style>
   :root {
     --bg: #0f172a;
-    --card: rgba(15, 23, 42, 0.86);
+    --card: rgba(15, 23, 42, 0.88);
     --text: #f8fafc;
     --muted: #94a3b8;
     --border: rgba(56, 189, 248, 0.35);
@@ -57,7 +57,7 @@
   header {
     flex-shrink: 0;
     position: relative;
-    z-index: 10;
+    z-index: 20;
     background: linear-gradient(135deg, #0b335c 0%, #16497a 55%, #1d5a94 100%);
     color: #fff;
     padding-top: calc(env(safe-area-inset-top, 16px) + 12px);
@@ -106,6 +106,7 @@
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
+    touch-action: manipulation;
     white-space: nowrap;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
@@ -128,7 +129,7 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     position: relative;
-    z-index: 5;
+    z-index: 10;
     display: flex;
     flex-direction: column;
   }
@@ -149,8 +150,6 @@
   .radar-hero-card {
     width: 100%;
     background: var(--card);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1.5px solid var(--border);
     border-radius: 22px;
     padding: 16px 16px 18px;
@@ -167,7 +166,7 @@
   }
 
   .radar-hero-card.alert-danger {
-    background: rgba(69, 10, 10, 0.88);
+    background: rgba(69, 10, 10, 0.90);
     animation: radarDangerPulse 1s infinite ease-in-out;
   }
 
@@ -215,6 +214,7 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    touch-action: manipulation;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -322,7 +322,7 @@
 
   .bg-status-bar {
     width: 100%;
-    background: rgba(15, 23, 42, 0.75);
+    background: rgba(15, 23, 42, 0.80);
     border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 14px;
     padding: 10px 14px;
@@ -373,8 +373,8 @@
       <p id="gps-header-status">Aguardando GPS...</p>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-wakelock" class="btn-pill active-amber" onclick="toggleWakeLock()" title="Mantém a tela sempre acesa">☀️ Tela Fixa</button>
-      <button type="button" id="btn-gps" class="btn-pill" onclick="toggleGPS()">Ativar GPS</button>
+      <button type="button" id="btn-wakelock" class="btn-pill active-amber" title="Mantém a tela sempre acesa">☀️ Tela Fixa</button>
+      <button type="button" id="btn-gps" class="btn-pill">Ativar GPS</button>
     </div>
   </div>
 </header>
@@ -385,7 +385,7 @@
       <div class="radar-hero-top">
         <span id="radar-status-badge" class="radar-badge-status">● Monitoramento DF</span>
         <div class="radar-controls-group">
-          <button type="button" id="btn-radar-sound" class="btn-radar-sound active" onclick="toggleRadarSound()">
+          <button type="button" id="btn-radar-sound" class="btn-radar-sound active">
             <span id="radar-sound-icon">🔊</span>
             <span id="radar-sound-label">Som: On</span>
           </button>
@@ -420,7 +420,7 @@
         <span id="bg-pulse-dot" class="pulse-dot off"></span>
         <span id="bg-status-text">2º Plano: Toque na tela ou ative o GPS</span>
       </div>
-      <button type="button" id="btn-bg-mode" class="btn-pill" style="padding:4px 9px;font-size:10.5px;" onclick="enableBackgroundEngine(true)">Ativar 2º Plano</button>
+      <button type="button" id="btn-bg-mode" class="btn-pill" style="padding:4px 9px;font-size:10.5px;">Ativar 2º Plano</button>
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
@@ -429,8 +429,7 @@
   </div>
 </main>
 
-<!-- Áudio silencioso em loop para impedir suspensão do processo em segundo plano / tela bloqueada -->
-<audio id="bg-keepalive-audio" loop playsinline preload="auto"></audio>
+<audio id="bg-keepalive-audio" loop playsinline preload="none"></audio>
 
 <script>
 const STORAGE_PREFIX = "bsb_radar_only_";
@@ -479,49 +478,54 @@ const safeStorage = {
   }
 };
 
-radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
+try {
+  radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
+} catch (e) {
+  radarSoundEnabled = true;
+}
 
-// --- Gerador de WAV em memória (garante áudio nativo em 2º plano / tela desligada) ---
 function createWavBlobUrl(durationSec, renderSampleFn) {
-  const sampleRate = 22050;
-  const numSamples = Math.floor(sampleRate * durationSec);
-  const buffer = new ArrayBuffer(44 + numSamples * 2);
-  const view = new DataView(buffer);
+  try {
+    const sampleRate = 22050;
+    const numSamples = Math.floor(sampleRate * durationSec);
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
 
-  const writeStr = (offset, str) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-  };
+    const writeStr = (offset, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    };
 
-  writeStr(0, "RIFF");
-  view.setUint32(4, 36 + numSamples * 2, true);
-  writeStr(8, "WAVE");
-  writeStr(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, "data");
-  view.setUint32(40, numSamples * 2, true);
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
 
-  for (let i = 0; i < numSamples; i++) {
-    const t = i / sampleRate;
-    const sample = Math.max(-1, Math.min(1, renderSampleFn(t)));
-    view.setInt16(44 + i * 2, sample * 32767, true);
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      const sample = Math.max(-1, Math.min(1, renderSampleFn(t)));
+      view.setInt16(44 + i * 2, sample * 32767, true);
+    }
+
+    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+  } catch (e) {
+    return null;
   }
-
-  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
 }
 
 function initEmbeddedAudioAssets() {
   if (!silentAudioUrl) {
-    // 2 segundos de silêncio quase absoluto para manter sessão de mídia ativa no SO
     silentAudioUrl = createWavBlobUrl(2.0, (t) => Math.sin(2 * Math.PI * 1 * t) * 0.00015);
   }
   if (!doubleBeepWavUrl) {
-    // Bipe duplo (1180Hz + 1360Hz) pré-sintetizado em WAV para tocar mesmo com tela bloqueada
     doubleBeepWavUrl = createWavBlobUrl(0.42, (t) => {
       if (t >= 0.0 && t < 0.14) {
         const env = Math.exp(-t * 18);
@@ -537,16 +541,13 @@ function initEmbeddedAudioAssets() {
   }
 }
 
-// --- Motor de Execução em Segundo Plano (Media Session + Audio Keep-Alive + Notificações + GPS Watchdog) ---
 async function enableBackgroundEngine(isUserGesture = false) {
   initEmbeddedAudioAssets();
 
-  // 1. Solicita permissão de notificações para alertar na tela de bloqueio / barra superior
-  if (isUserGesture && "Notification" in window && Notification.permission === "default") {
+  if (isUserGesture && typeof Notification !== "undefined" && Notification.permission === "default") {
     try { await Notification.requestPermission(); } catch (e) {}
   }
 
-  // 2. Inicia canal de mídia silencioso para impedir que Android/iOS suspendam a aba ao apagar a tela
   const bgAudio = document.getElementById("bg-keepalive-audio");
   if (bgAudio && silentAudioUrl) {
     if (!bgAudio.src) bgAudio.src = silentAudioUrl;
@@ -559,8 +560,7 @@ async function enableBackgroundEngine(isUserGesture = false) {
     }
   }
 
-  // 3. Configura MediaSession na tela de bloqueio com controles e informações em tempo real
-  if ("mediaSession" in navigator) {
+  if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: "Monitoramento de Radares Ativo",
@@ -570,14 +570,12 @@ async function enableBackgroundEngine(isUserGesture = false) {
       navigator.mediaSession.playbackState = backgroundEngineActive ? "playing" : "paused";
       navigator.mediaSession.setActionHandler("play", () => enableBackgroundEngine(true));
       navigator.mediaSession.setActionHandler("pause", () => {
-        // Mantém ativo mesmo se o sistema tentar pausar
         const el = document.getElementById("bg-keepalive-audio");
         if (el) el.play().catch(() => {});
       });
     } catch (e) {}
   }
 
-  // 4. Desbloqueia Web Audio API
   try {
     if (!audioCtx) {
       const AudioContextCls = window.AudioContext || window.webkitAudioContext;
@@ -586,7 +584,6 @@ async function enableBackgroundEngine(isUserGesture = false) {
     if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
   } catch (e) {}
 
-  // 5. Watchdog de GPS em segundo plano: força leitura se watchPosition sofrer throttling com tela fechada
   if (!bgFallbackInterval) {
     bgFallbackInterval = setInterval(() => {
       if (watchId === null || !("geolocation" in navigator)) return;
@@ -624,7 +621,7 @@ function updateBackgroundStatusUI() {
 }
 
 function updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone) {
-  if (!("mediaSession" in navigator)) return;
+  if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
   try {
     if (!nextRadar) {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -648,7 +645,7 @@ function updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone) {
 }
 
 function triggerBackgroundNotification(radar, distMeters) {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   try {
     const notif = new Notification(`⚠️ Radar à frente (${radar.limite} km/h)`, {
       body: `Distância: ${Math.round(distMeters)}m • ${radar.nome}`,
@@ -826,7 +823,6 @@ function playDoubleBeep() {
   if (!radarSoundEnabled) return;
   initEmbeddedAudioAssets();
 
-  // Método 1: Áudio HTML5 nativo (funciona mesmo quando o navegador suspende WebAudio com tela bloqueada)
   if (doubleBeepWavUrl) {
     try {
       const alertAudio = new Audio(doubleBeepWavUrl);
@@ -835,7 +831,6 @@ function playDoubleBeep() {
     } catch (e) {}
   }
 
-  // Método 2: Web Audio API como reforço imediato
   try {
     if (!audioCtx) {
       const AudioContextCls = window.AudioContext || window.webkitAudioContext;
@@ -861,7 +856,6 @@ function playDoubleBeep() {
     playTone(1360, 0.20, 0.14);
   } catch (e) {}
 
-  // Vibração tátil complementar no celular
   if ("vibrate" in navigator) {
     try { navigator.vibrate([160, 90, 160]); } catch (e) {}
   }
@@ -984,7 +978,6 @@ function updateRadarUI() {
 
   const distMeters = nextRadar.distKm * 1000;
 
-  // Faixa de alerta: radar à frente no curso entre 250m e 300m (independente da velocidade)
   const isInAlertZone = Boolean(
     hasGps &&
     nextRadar.isAheadInCourse &&
@@ -992,7 +985,6 @@ function updateRadarUI() {
     distMeters < 300
   );
 
-  // Dispara SOMENTE 1 alerta de bipe duplo quando estiver entre 250m e 300m desse radar; fora disso não bipa
   if (isInAlertZone && !alertedRadarIds.has(nextRadar.id)) {
     alertedRadarIds.add(nextRadar.id);
     playDoubleBeep();
@@ -1039,8 +1031,10 @@ function toggleGPS(isUserClick = false) {
     latestHeadingDeg = null;
     latestSpeedKmh = 0;
     alertedRadarIds.clear();
-    btn.textContent = "Ativar GPS";
-    btn.classList.remove("active-green");
+    if (btn) {
+      btn.textContent = "Ativar GPS";
+      btn.classList.remove("active-green");
+    }
     if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
     updateRadarUI();
     return;
@@ -1055,8 +1049,10 @@ function toggleGPS(isUserClick = false) {
     enableBackgroundEngine(true);
   }
 
-  btn.textContent = "GPS Ativo";
-  btn.classList.add("active-green");
+  if (btn) {
+    btn.textContent = "GPS Ativo";
+    btn.classList.add("active-green");
+  }
   if (headerStatus) headerStatus.textContent = "Buscando sinal de satélite em Brasília...";
 
   watchId = navigator.geolocation.watchPosition(
@@ -1065,9 +1061,6 @@ function toggleGPS(isUserClick = false) {
     { enableHighAccuracy: true, maximumAge: 1500, timeout: 15000 }
   );
 }
-
-// Reatribui clique manual do botão GPS para passar isUserClick = true
-document.getElementById("btn-gps").onclick = () => toggleGPS(true);
 
 function onGpsSuccess(position) {
   const userLat = position.coords.latitude;
@@ -1117,26 +1110,27 @@ function onGpsError(err) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
-  btn.textContent = "Ativar GPS";
-  btn.classList.remove("active-green");
+  if (btn) {
+    btn.textContent = "Ativar GPS";
+    btn.classList.remove("active-green");
+  }
 
   let msg = "Erro ao obter GPS.";
-  if (err.code === 1) msg = "Permissão de GPS bloqueada (use HTTPS e libere 'Sempre' ou 'Durante o uso').";
-  else if (err.code === 2) msg = "Sinal de GPS indisponível no momento.";
-  else if (err.code === 3) msg = "Tempo esgotado buscando sinal GPS.";
+  if (err && err.code === 1) msg = "Permissão de GPS bloqueada (use HTTPS e libere localização).";
+  else if (err && err.code === 2) msg = "Sinal de GPS indisponível no momento.";
+  else if (err && err.code === 3) msg = "Tempo esgotado buscando sinal GPS.";
 
   if (headerStatus) headerStatus.textContent = msg;
   updateRadarUI();
 }
 
-// --- Manter Tela Acesa (Screen Wake Lock API) ---
 let wakeLockSentinel = null;
 let wakeLockEnabled = true;
 
 async function requestScreenWakeLock() {
   if (!wakeLockEnabled) return;
   try {
-    if ("wakeLock" in navigator) {
+    if ("wakeLock" in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
       if (wakeLockSentinel && !wakeLockSentinel.released) return;
       wakeLockSentinel = await navigator.wakeLock.request("screen");
       wakeLockSentinel.addEventListener("release", updateWakeLockUI);
@@ -1172,7 +1166,6 @@ function updateWakeLockUI() {
     : "🌙 Tela Normal";
 }
 
-// Quando a tela é apagada ou minimizada, garante que o motor de 2º plano e o GPS continuem ativos
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     if (wakeLockEnabled) requestScreenWakeLock();
@@ -1184,10 +1177,11 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-// Qualquer primeiro toque na tela ativa automaticamente o motor de segundo plano e áudio nativo
+let gestureUnlocked = false;
 ["touchstart", "click"].forEach(evt => {
   document.addEventListener(evt, () => {
-    if (!backgroundEngineActive) {
+    if (!gestureUnlocked) {
+      gestureUnlocked = true;
       enableBackgroundEngine(true);
     }
     if (wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released)) {
@@ -1196,7 +1190,19 @@ document.addEventListener("visibilitychange", () => {
   }, { passive: true });
 });
 
-initEmbeddedAudioAssets();
+function bindAllControls() {
+  const btnWake = document.getElementById("btn-wakelock");
+  const btnGps = document.getElementById("btn-gps");
+  const btnSound = document.getElementById("btn-radar-sound");
+  const btnBg = document.getElementById("btn-bg-mode");
+
+  if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
+  if (btnGps) btnGps.addEventListener("click", () => toggleGPS(true));
+  if (btnSound) btnSound.addEventListener("click", () => toggleRadarSound());
+  if (btnBg) btnBg.addEventListener("click", () => enableBackgroundEngine(true));
+}
+
+bindAllControls();
 syncRadarSoundButton();
 requestScreenWakeLock();
 refreshRadarsFromPardalDF();
