@@ -380,7 +380,7 @@
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
-      Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (fora dessa faixa não bipa).
+      Calibração GPS: <strong>-40m</strong> • Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (fora dessa faixa não bipa).
     </div>
   </div>
 </main>
@@ -396,6 +396,8 @@ const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
 const FRONT_CONE_MAX_DEG = 28;
 // Tolerância máxima entre o rumo do veículo e o sentido fiscalizado do radar
 const RADAR_DIRECTION_MAX_DIFF_DEG = 45;
+// Calibração do GPS: compensa atraso/deslocamento de -40m projetando a posição 40m à frente no curso
+const GPS_CALIBRATION_OFFSET_METERS = -40;
 
 let dfRadars = [];
 let radarSyncStatus = "Sincronizando radares de Brasília (DF)...";
@@ -453,6 +455,33 @@ function calculateBearingDeg(lat1, lon1, lat2, lon2) {
 function angularDiffDeg(a, b) {
   const diff = Math.abs(a - b) % 360;
   return diff > 180 ? 360 - diff : diff;
+}
+
+function projectCoordsForward(lat, lon, headingDeg, metersAhead) {
+  if (!metersAhead || typeof headingDeg !== "number" || Number.isNaN(headingDeg)) {
+    return { lat, lon };
+  }
+  const R = 6371000;
+  const toRad = deg => deg * Math.PI / 180;
+  const toDeg = rad => rad * 180 / Math.PI;
+  const angularDist = metersAhead / R;
+  const brng = toRad(headingDeg);
+  const lat1 = toRad(lat);
+  const lon1 = toRad(lon);
+
+  const lat2 = Math.asin(
+    Math.sin(lat1) * Math.cos(angularDist) +
+    Math.cos(lat1) * Math.sin(angularDist) * Math.cos(brng)
+  );
+  const lon2 = lon1 + Math.atan2(
+    Math.sin(brng) * Math.sin(angularDist) * Math.cos(lat1),
+    Math.cos(angularDist) - Math.sin(lat1) * Math.sin(lat2)
+  );
+  return { lat: toDeg(lat2), lon: toDeg(lon2) };
+}
+
+function applyDistanceCalibration(rawMeters) {
+  return Math.max(0, rawMeters + GPS_CALIBRATION_OFFSET_METERS);
 }
 
 function parseCsvLine(line) {
@@ -558,7 +587,7 @@ async function refreshRadarsFromPardalDF() {
 function updateRadarSyncFootnote() {
   const el = document.getElementById("radar-sync-info");
   if (!el) return;
-  el.innerHTML = `${radarSyncStatus}<br>Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (fora dessa faixa não bipa).`;
+  el.innerHTML = `${radarSyncStatus}<br>Calibração GPS: <strong>${GPS_CALIBRATION_OFFSET_METERS}m</strong> • Alerta sonoro: <strong>1 alerta de bipe duplo</strong> apenas na faixa entre <strong>250m e 300m</strong> de radar <strong>à frente no curso</strong> (fora dessa faixa não bipa).`;
 }
 
 function playDoubleBeep() {
@@ -619,6 +648,10 @@ function findNextRadarAhead(refCoords, headingDeg, hasGps) {
   if (!dfRadars || dfRadars.length === 0) return null;
 
   const hasValidCourse = hasGps && typeof headingDeg === "number" && !Number.isNaN(headingDeg);
+  const calibratedCoords = hasValidCourse
+    ? projectCoordsForward(refCoords.lat, refCoords.lon, headingDeg, Math.abs(GPS_CALIBRATION_OFFSET_METERS))
+    : refCoords;
+
   let bestAhead = null;
   let bestAheadDist = Infinity;
   let bestNearest = null;
@@ -626,7 +659,8 @@ function findNextRadarAhead(refCoords, headingDeg, hasGps) {
 
   for (let i = 0; i < dfRadars.length; i++) {
     const r = dfRadars[i];
-    const distKm = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon);
+    const rawDistMeters = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon) * 1000;
+    const distKm = (hasGps ? applyDistanceCalibration(rawDistMeters) : rawDistMeters) / 1000;
 
     if (distKm < bestNearestDist) {
       bestNearestDist = distKm;
@@ -634,8 +668,12 @@ function findNextRadarAhead(refCoords, headingDeg, hasGps) {
     }
 
     if (hasValidCourse && distKm <= 10.0) {
-      const bearingToRadar = calculateBearingDeg(refCoords.lat, refCoords.lon, r.lat, r.lon);
-      const aheadAngle = angularDiffDeg(headingDeg, bearingToRadar);
+      // Verifica o cone frontal tanto da posição bruta quanto da posição calibrada (+40m à frente)
+      const bearingRaw = calculateBearingDeg(refCoords.lat, refCoords.lon, r.lat, r.lon);
+      const aheadAngleRaw = angularDiffDeg(headingDeg, bearingRaw);
+      const bearingCal = calculateBearingDeg(calibratedCoords.lat, calibratedCoords.lon, r.lat, r.lon);
+      const aheadAngleCal = angularDiffDeg(headingDeg, bearingCal);
+      const aheadAngle = Math.min(aheadAngleRaw, aheadAngleCal);
 
       // Filtra estritamente radares que estão à frente no curso (descarta direita, esquerda e atrás)
       if (aheadAngle <= FRONT_CONE_MAX_DEG) {
@@ -679,7 +717,7 @@ function updateRadarUI() {
   if (hasGps && alertedRadarIds.size > 0) {
     for (const id of Array.from(alertedRadarIds)) {
       const rObj = dfRadars.find(item => item.id === id);
-      if (!rObj || haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000 > 350) {
+      if (!rObj || applyDistanceCalibration(haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000) > 350) {
         alertedRadarIds.delete(id);
       }
     }
@@ -816,7 +854,7 @@ function onGpsSuccess(position) {
   const headerStatus = document.getElementById("gps-header-status");
   if (headerStatus) {
     const headingText = latestHeadingDeg !== null ? ` • Rumo ${Math.round(latestHeadingDeg)}°` : "";
-    headerStatus.textContent = `GPS ativo (±${accuracy}m)${headingText} • Brasília (DF)`;
+    headerStatus.textContent = `GPS ativo (±${accuracy}m • Cal. ${GPS_CALIBRATION_OFFSET_METERS}m)${headingText}`;
   }
 
   updateRadarUI();
