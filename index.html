@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Radar Brasília">
-<meta name="theme-color" content="#0b335c">
+<meta name="theme-color" content="#000000">
 <title>Monitor de Radares — Brasília (DF)</title>
 <style>
   :root {
@@ -60,7 +60,7 @@
 
   .header-title-wrap h1 {
     margin: 0 0 2px 0;
-    font-size: clamp(17px, 4.4vw, 21px);
+    font-size: clamp(16px, 4.2vw, 20px);
     font-weight: 800;
     letter-spacing: -0.3px;
     line-height: 1.2;
@@ -68,15 +68,17 @@
 
   .header-title-wrap p {
     margin: 0;
-    font-size: 11.5px;
+    font-size: 11px;
     opacity: 0.9;
   }
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .btn-pill {
@@ -84,8 +86,8 @@
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.30);
     border-radius: 999px;
-    padding: 7px 11px;
-    font-size: 11.5px;
+    padding: 6px 10px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
@@ -324,6 +326,109 @@
     line-height: 1.45;
     padding: 0 8px;
   }
+
+  /* =========================================================
+     MODO TELA PRETA OLED (ECONOMIA MÁXIMA SEM BLOQUEAR O GPS)
+     ========================================================= */
+  #oled-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000000;
+    color: #52525b;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(env(safe-area-inset-top, 16px) + 18px) 20px calc(env(safe-area-inset-bottom, 16px) + 24px);
+    text-align: center;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  #oled-overlay.active {
+    display: flex;
+  }
+
+  #oled-overlay.alert-danger {
+    background: #1c0404;
+  }
+
+  .oled-top-hint {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #3f3f46;
+  }
+
+  .oled-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .oled-limit-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 4px solid #7f1d1d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #a1a1aa;
+  }
+
+  #oled-overlay.alert-danger .oled-limit-ring {
+    border-color: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+  }
+
+  .oled-limit-val {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .oled-limit-unit {
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .oled-dist {
+    font-size: 36px;
+    font-weight: 900;
+    color: #71717a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #oled-overlay.alert-danger .oled-dist {
+    color: #f87171;
+  }
+
+  .oled-sub {
+    font-size: 13px;
+    color: #52525b;
+    max-width: 300px;
+  }
+
+  #oled-overlay.alert-danger .oled-sub {
+    color: #fca5a5;
+  }
+
+  .oled-exit-pill {
+    border: 1px solid #27272a;
+    background: #09090b;
+    color: #71717a;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 700;
+  }
 </style>
 </head>
 <body>
@@ -335,7 +440,8 @@
       <p id="gps-header-status">Aguardando GPS...</p>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-wakelock" class="btn-pill active-amber">☀️ Tela Fixa</button>
+      <button type="button" id="btn-oled" class="btn-pill" title="Tela preta OLED para economizar bateria sem cortar o GPS">🌑 Tela OLED</button>
+      <button type="button" id="btn-wakelock" class="btn-pill active-amber" title="Mantém a tela sempre acesa">☀️ Tela Fixa</button>
       <button type="button" id="btn-gps" class="btn-pill">Ativar GPS</button>
     </div>
   </div>
@@ -378,9 +484,9 @@
     <div class="bg-status-bar">
       <div class="bg-status-indicator">
         <span id="bg-pulse-dot" class="pulse-dot off"></span>
-        <span id="bg-status-text">2º Plano: Toque para ativar</span>
+        <span id="bg-status-text">GPS Ativo: Use 🌑 Tela OLED no carro</span>
       </div>
-      <button type="button" id="btn-bg-mode" class="btn-pill" style="padding:5px 10px;font-size:11px;">Ativar 2º Plano</button>
+      <button type="button" id="btn-bg-mode" class="btn-pill" style="padding:5px 10px;font-size:11px;">Ativar Áudio</button>
     </div>
 
     <div id="radar-sync-info" class="radar-footnote">
@@ -388,6 +494,20 @@
     </div>
   </div>
 </main>
+
+<!-- Sobreposição Tela Preta OLED (mantém navegador e GPS ativos com consumo mínimo de bateria) -->
+<div id="oled-overlay" role="button" tabindex="0" aria-label="Modo Tela Preta OLED. Toque para sair.">
+  <div class="oled-top-hint">🌑 MODO OLED ECONÔMICO • GPS ATIVO</div>
+  <div class="oled-center">
+    <div class="oled-limit-ring">
+      <span id="oled-limit-val" class="oled-limit-val">--</span>
+      <span class="oled-limit-unit">km/h</span>
+    </div>
+    <div id="oled-dist" class="oled-dist">--</div>
+    <div id="oled-sub" class="oled-sub">Monitorando radares à frente...</div>
+  </div>
+  <div class="oled-exit-pill">Toque em qualquer lugar para voltar à tela normal</div>
+</div>
 
 <audio id="bg-keepalive-audio" loop playsinline preload="none"></audio>
 
@@ -416,6 +536,7 @@
   let doubleBeepWavUrl = null;
   let wakeLockSentinel = null;
   let wakeLockEnabled = true;
+  let oledModeActive = false;
   let gestureUnlocked = false;
 
   const alertedRadarIds = new Set();
@@ -515,7 +636,7 @@
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: "Monitoramento de Radares Ativo",
-          artist: "Brasília (DF) • Segundo Plano",
+          artist: "Brasília (DF)",
           album: "Alerta 250m–300m"
         });
         navigator.mediaSession.playbackState = backgroundEngineActive ? "playing" : "paused";
@@ -554,15 +675,29 @@
 
     if (backgroundEngineActive) {
       dot.classList.remove("off");
-      text.textContent = "2º Plano Ativo (com tela fechada)";
-      btn.textContent = "✓ Ativo";
+      text.textContent = "Áudio Ativo • Use 🌑 Tela OLED no carro";
+      btn.textContent = "✓ Áudio OK";
       btn.classList.add("active-green");
     } else {
       dot.classList.add("off");
-      text.textContent = "2º Plano: Toque para ativar";
-      btn.textContent = "Ativar 2º Plano";
+      text.textContent = "Toque em Ativar Áudio ou 🌑 Tela OLED";
+      btn.textContent = "Ativar Áudio";
       btn.classList.remove("active-green");
     }
+  }
+
+  function setOledMode(active) {
+    oledModeActive = Boolean(active);
+    const overlay = document.getElementById("oled-overlay");
+    if (overlay) {
+      overlay.classList.toggle("active", oledModeActive);
+    }
+    if (oledModeActive) {
+      wakeLockEnabled = true;
+      requestScreenWakeLock();
+      enableBackgroundEngine(true);
+    }
+    updateRadarUI();
   }
 
   function updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone) {
@@ -572,7 +707,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: "Curso Livre • Sem radar à frente",
           artist: "Velocidade: " + Math.round(latestSpeedKmh) + " km/h • Brasília (DF)",
-          album: "Radar Brasília (2º Plano)"
+          album: "Radar Brasília (DF)"
         });
         return;
       }
@@ -882,6 +1017,11 @@
     const distEl = document.getElementById("radar-next-dist");
     const speedEl = document.getElementById("radar-current-speed");
 
+    const oledOverlay = document.getElementById("oled-overlay");
+    const oledLimit = document.getElementById("oled-limit-val");
+    const oledDist = document.getElementById("oled-dist");
+    const oledSub = document.getElementById("oled-sub");
+
     const roundedSpeed = Math.round(latestSpeedKmh || 0);
     if (speedEl) speedEl.textContent = roundedSpeed + " km/h";
 
@@ -896,21 +1036,28 @@
 
     if (!dfRadars || dfRadars.length === 0) {
       if (heroCard) heroCard.classList.remove("alert-danger");
+      if (oledOverlay) oledOverlay.classList.remove("alert-danger");
       if (badgeEl) badgeEl.textContent = "● Base Pardal DF";
       if (limitEl) limitEl.textContent = "--";
+      if (oledLimit) oledLimit.textContent = "--";
       if (titleEl) titleEl.textContent = "Carregando radares de Brasília (DF)...";
       if (subEl) subEl.textContent = "Aguardando sincronização com Murkiriel/pardal";
       if (distEl) distEl.textContent = "--";
+      if (oledDist) oledDist.textContent = "--";
       return;
     }
 
     if (!nextRadar) {
       if (heroCard) heroCard.classList.remove("alert-danger");
+      if (oledOverlay) oledOverlay.classList.remove("alert-danger");
       if (badgeEl) badgeEl.textContent = "● Curso Livre à Frente";
       if (limitEl) limitEl.textContent = "--";
+      if (oledLimit) oledLimit.textContent = "--";
       if (titleEl) titleEl.textContent = "Nenhum radar à frente no curso atual";
       if (subEl) subEl.textContent = "Rumo atual " + Math.round(latestHeadingDeg) + "° • Radares laterais ou atrás ignorados";
       if (distEl) distEl.textContent = "--";
+      if (oledDist) oledDist.textContent = "LIVRE";
+      if (oledSub) oledSub.textContent = roundedSpeed + " km/h • Sem radar à frente";
       updateLockScreenMetadata(null, 0, false);
       return;
     }
@@ -931,9 +1078,8 @@
 
     updateLockScreenMetadata(nextRadar, distMeters, isInAlertZone);
 
-    if (heroCard) {
-      heroCard.classList.toggle("alert-danger", isInAlertZone);
-    }
+    if (heroCard) heroCard.classList.toggle("alert-danger", isInAlertZone);
+    if (oledOverlay) oledOverlay.classList.toggle("alert-danger", isInAlertZone);
 
     if (badgeEl) {
       if (!hasGps) {
@@ -947,13 +1093,21 @@
       }
     }
 
+    const formattedDist = nextRadar.distKm < 1
+      ? Math.round(distMeters) + " m"
+      : nextRadar.distKm.toFixed(1).replace(".", ",") + " km";
+
     if (limitEl) limitEl.textContent = String(nextRadar.limite);
     if (titleEl) titleEl.textContent = nextRadar.nome;
     if (subEl) subEl.textContent = nextRadar.local;
-    if (distEl) {
-      distEl.textContent = nextRadar.distKm < 1
-        ? Math.round(distMeters) + " m"
-        : nextRadar.distKm.toFixed(1).replace(".", ",") + " km";
+    if (distEl) distEl.textContent = formattedDist;
+
+    if (oledLimit) oledLimit.textContent = String(nextRadar.limite);
+    if (oledDist) oledDist.textContent = formattedDist;
+    if (oledSub) {
+      oledSub.textContent = isInAlertZone
+        ? "⚠️ ATENÇÃO: RADAR A " + formattedDist + " (" + roundedSpeed + " km/h)"
+        : nextRadar.nome + " • Sua vel: " + roundedSpeed + " km/h";
     }
   }
 
@@ -1124,11 +1278,15 @@
     }, { passive: true });
   });
 
+  const btnOled = document.getElementById("btn-oled");
+  const oledOverlay = document.getElementById("oled-overlay");
   const btnWake = document.getElementById("btn-wakelock");
   const btnGps = document.getElementById("btn-gps");
   const btnSound = document.getElementById("btn-radar-sound");
   const btnBg = document.getElementById("btn-bg-mode");
 
+  if (btnOled) btnOled.addEventListener("click", () => setOledMode(true));
+  if (oledOverlay) oledOverlay.addEventListener("click", () => setOledMode(false));
   if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
   if (btnGps) btnGps.addEventListener("click", () => toggleGPS(true));
   if (btnSound) btnSound.addEventListener("click", () => toggleRadarSound());
