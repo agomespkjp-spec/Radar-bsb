@@ -38,7 +38,7 @@
   }
 
   /* =========================================================
-     MAPA GPS LIMPO (APENAS TRAÇADOS DE RUAS E BLOCOS)
+     MAPA GPS LIMPO (APENAS TRAÇADOS DE RUAS E BLOCOS SEM API KEY)
      ========================================================= */
   #map-viewport {
     position: fixed;
@@ -67,8 +67,8 @@
     user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;
-    /* CartoDB Dark Nolabels em alto contraste monocromático: apenas traçados das ruas e blocos, sem cores extras */
-    filter: grayscale(100%) brightness(145%) contrast(135%);
+    /* OpenStreetMap invertido em escala de cinza: apenas traçados limpos das ruas e blocos escuros, sem cores extras e sem API key */
+    filter: invert(93%) grayscale(100%) contrast(125%) brightness(92%);
   }
 
   .map-radar-dot {
@@ -468,7 +468,7 @@
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gps_map_v4_";
+  const STORAGE_PREFIX = "bsb_radar_gps_map_v5_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -516,7 +516,7 @@
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
 
   // =========================================================
-  // MAPA SIMPLES (APENAS TRAÇADOS DE RUAS E BLOCOS + CARRO NO PONTO GPS)
+  // MAPA SIMPLES (OPENSTREETMAP EM ESCALA DE CINZA ESCURA — ZERO API KEY)
   // =========================================================
   function latLonToWorldPixels(lat, lon, zoom) {
     const scale = 256 * Math.pow(2, zoom);
@@ -568,9 +568,8 @@
           img.className = "map-tile-img";
           img.setAttribute("data-tile", key);
           img.alt = "";
-          const sub = ["a", "b", "c", "d"][(wrappedTx + ty) % 4];
-          // CartoDB dark_nolabels: mostra apenas o traçado limpo das ruas e blocos sem poluição visual
-          img.src = "https://" + sub + ".basemaps.cartocdn.com/dark_nolabels/" + mapZoom + "/" + wrappedTx + "/" + ty + ".png";
+          const sub = ["a", "b", "c"][(wrappedTx + ty) % 3];
+          img.src = "https://" + sub + ".tile.openstreetmap.org/" + mapZoom + "/" + wrappedTx + "/" + ty + ".png";
           layer.appendChild(img);
         }
         img.style.left = Math.round(tx * 256 - topLeftWorldX) + "px";
@@ -669,7 +668,6 @@
       initialPinchDist = null;
     }, { passive: true });
 
-    // Suporte também para arrastar com mouse no desktop
     mapViewport.addEventListener("mousedown", (e) => {
       isDraggingMap = true;
       dragStartPoint = { x: e.clientX, y: e.clientY };
@@ -1235,7 +1233,6 @@
     if (isFirstGpsFix) {
       mapCenterCoords = { lat: userLat, lon: userLon };
     } else {
-      // Se o carro sair da área visível da tela, traz a janela do mapa suavemente para acompanhá-lo
       const width = window.innerWidth || 390;
       const height = window.innerHeight || 844;
       const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
