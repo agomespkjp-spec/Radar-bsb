@@ -51,6 +51,20 @@
     touch-action: none;
   }
 
+  /* Camada rotacionável para modo "Sentido da Via" (Course-Up) */
+  #map-rotator-container {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150vmax;
+    height: 150vmax;
+    margin-left: -75vmax;
+    margin-top: -75vmax;
+    transform-origin: 50% 50%;
+    transition: transform 0.3s ease-out;
+    will-change: transform;
+  }
+
   #street-tiles-layer {
     position: absolute;
     inset: 0;
@@ -67,7 +81,6 @@
     user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;
-    /* OpenStreetMap invertido em escala de cinza: apenas traçados limpos das ruas e blocos escuros, sem cores extras e sem API key */
     filter: invert(93%) grayscale(100%) contrast(125%) brightness(92%);
   }
 
@@ -89,6 +102,7 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
     pointer-events: none;
     z-index: 4;
+    transition: transform 0.3s ease-out;
   }
 
   /* Carrinho ancorado na coordenada real do GPS sobre o mapa */
@@ -225,35 +239,145 @@
     color: #fef3c7;
   }
 
-  /* APENAS OS BOTÕES + E - NO CANTO DIREITO */
+  /* =========================================================
+     CONTROLES LATERAIS ALINHADOS DENTRO DO MAPA (+, − E ORIENTAÇÃO)
+     ========================================================= */
   .map-side-controls {
     position: fixed;
     right: calc(env(safe-area-inset-right, 0px) + 12px);
-    top: calc(env(safe-area-inset-top, 10px) + 76px);
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 35;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-end;
+    gap: 10px;
     pointer-events: auto;
   }
 
-  .btn-map-fab {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+  .zoom-pill-group {
+    display: flex;
+    flex-direction: column;
     background: rgba(15, 23, 42, 0.92);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    color: #f8fafc;
     border: 1px solid rgba(56, 189, 248, 0.35);
-    font-size: 18px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  }
+
+  .btn-zoom-step {
+    width: 42px;
+    height: 42px;
+    background: transparent;
+    color: #f8fafc;
+    border: none;
+    font-size: 19px;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .btn-zoom-step:active {
+    background: rgba(56, 189, 248, 0.25);
+  }
+
+  .zoom-divider {
+    height: 1px;
+    width: 100%;
+    background: rgba(56, 189, 248, 0.22);
+  }
+
+  /* Botão e menu dos tipos de orientação de navegação */
+  .nav-orientation-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .btn-orientation-fab {
+    height: 42px;
+    min-width: 42px;
+    padding: 0 11px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    white-space: nowrap;
+  }
+
+  .btn-orientation-fab.active-blue {
+    border-color: #38bdf8;
+    background: rgba(14, 116, 144, 0.45);
+    color: #e0f2fe;
+  }
+
+  .orientation-menu {
+    position: absolute;
+    right: 0;
+    bottom: 50px;
+    min-width: 198px;
+    background: rgba(15, 23, 42, 0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    z-index: 50;
+  }
+
+  .orientation-menu.open {
+    display: flex;
+  }
+
+  .orientation-option {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .orientation-option-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .orientation-option.selected {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #ffffff;
   }
 
   /* =========================================================
@@ -389,25 +513,27 @@
 
 <!-- MAPA GPS LIMPO (TRAÇADOS DE RUAS E BLOCOS + CARRINHO NO PONTO GPS) -->
 <div id="map-viewport">
-  <div id="street-tiles-layer"></div>
+  <div id="map-rotator-container">
+    <div id="street-tiles-layer"></div>
 
-  <!-- CARRINHO FIXADO NA COORDENADA GPS SOBRE O MAPA -->
-  <div id="gps-car-marker" aria-hidden="true">
-    <div class="car-pulse-ring"></div>
-    <div id="car-icon-rotator">
-      <div class="car-cone-beam"></div>
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="32" cy="35" rx="14" ry="23" fill="rgba(0,0,0,0.45)"/>
-        <rect x="19" y="10" width="26" height="44" rx="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
-        <path d="M22 16C22 13.8 23.8 12 26 12H38C40.2 12 42 13.8 42 16V21H22V16Z" fill="#7dd3fc"/>
-        <path d="M22 21H42L40 29H24L22 21Z" fill="#0f172a"/>
-        <rect x="24" y="29" width="16" height="12" rx="3" fill="#e0f2fe"/>
-        <path d="M24 41H40L41.5 47H22.5L24 41Z" fill="#0f172a"/>
-        <rect x="21" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
-        <rect x="38" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
-        <rect x="21" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
-        <rect x="38" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
-      </svg>
+    <!-- CARRINHO FIXADO NA COORDENADA GPS SOBRE O MAPA -->
+    <div id="gps-car-marker" aria-hidden="true">
+      <div class="car-pulse-ring"></div>
+      <div id="car-icon-rotator">
+        <div class="car-cone-beam"></div>
+        <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="32" cy="35" rx="14" ry="23" fill="rgba(0,0,0,0.45)"/>
+          <rect x="19" y="10" width="26" height="44" rx="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M22 16C22 13.8 23.8 12 26 12H38C40.2 12 42 13.8 42 16V21H22V16Z" fill="#7dd3fc"/>
+          <path d="M22 21H42L40 29H24L22 21Z" fill="#0f172a"/>
+          <rect x="24" y="29" width="16" height="12" rx="3" fill="#e0f2fe"/>
+          <path d="M24 41H40L41.5 47H22.5L24 41Z" fill="#0f172a"/>
+          <rect x="21" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
+          <rect x="38" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
+          <rect x="21" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
+          <rect x="38" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
+        </svg>
+      </div>
     </div>
   </div>
 </div>
@@ -430,10 +556,35 @@
   </div>
 </header>
 
-<!-- APENAS OS CONTROLES DE ZOOM (+ E -) -->
+<!-- CONTROLES LATERAIS ALINHADOS DENTRO DO MAPA (+, − E ORIENTAÇÃO DE NAVEGAÇÃO) -->
 <div class="map-side-controls">
-  <button type="button" id="btn-zoom-in" class="btn-map-fab" title="Aproximar (+)">+</button>
-  <button type="button" id="btn-zoom-out" class="btn-map-fab" title="Afastar (−)">−</button>
+  <div class="zoom-pill-group">
+    <button type="button" id="btn-zoom-in" class="btn-zoom-step" title="Aproximar (+)">+</button>
+    <div class="zoom-divider"></div>
+    <button type="button" id="btn-zoom-out" class="btn-zoom-step" title="Afastar (−)">−</button>
+  </div>
+
+  <div class="nav-orientation-wrap">
+    <div id="orientation-menu" class="orientation-menu" role="menu" aria-label="Tipos de orientação de navegação">
+      <button type="button" class="orientation-option selected" data-mode="course-follow" role="menuitem">
+        <span class="orientation-option-left"><span>🧭</span><span>Sentido da Via</span></span>
+        <span class="opt-check">✓</span>
+      </button>
+      <button type="button" class="orientation-option" data-mode="north-follow" role="menuitem">
+        <span class="orientation-option-left"><span>⬆️</span><span>Norte Fixo</span></span>
+        <span class="opt-check"></span>
+      </button>
+      <button type="button" class="orientation-option" data-mode="free-pan" role="menuitem">
+        <span class="orientation-option-left"><span>🗺️</span><span>Mapa Livre</span></span>
+        <span class="opt-check"></span>
+      </button>
+    </div>
+
+    <button type="button" id="btn-orientation-toggle" class="btn-orientation-fab active-blue" title="Tipos de orientação de navegação">
+      <span id="orientation-btn-icon">🧭</span>
+      <span id="orientation-btn-label">Via</span>
+    </button>
+  </div>
 </div>
 
 <!-- HUD INFERIOR COMPACTO -->
@@ -468,7 +619,7 @@
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gps_map_v5_";
+  const STORAGE_PREFIX = "bsb_radar_gps_map_v6_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -490,9 +641,11 @@
   let wakeLockSentinel = null;
   let wakeLockEnabled = true;
 
-  // Estado do Mapa: centro do mapa independente do ponto GPS do carro
+  // Estado do Mapa e Tipos de Orientação de Navegação
+  // Modos: "course-follow" (Sentido da Via), "north-follow" (Norte Fixo), "free-pan" (Mapa Livre)
   let mapZoom = 17;
   let mapCenterCoords = { lat: DEFAULT_BSB_COORDS.lat, lon: DEFAULT_BSB_COORDS.lon };
+  let navOrientationMode = "course-follow";
   let isDraggingMap = false;
   let dragStartPoint = { x: 0, y: 0 };
 
@@ -514,6 +667,47 @@
   };
 
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
+  const savedMode = safeStorage.get(STORAGE_PREFIX + "nav_mode");
+  if (savedMode === "course-follow" || savedMode === "north-follow" || savedMode === "free-pan") {
+    navOrientationMode = savedMode;
+  }
+
+  // =========================================================
+  // ORIENTAÇÃO DE NAVEGAÇÃO (SENTIDO DA VIA / NORTE FIXO / MAPA LIVRE)
+  // =========================================================
+  function syncOrientationUI() {
+    const iconEl = document.getElementById("orientation-btn-icon");
+    const labelEl = document.getElementById("orientation-btn-label");
+    const options = document.querySelectorAll(".orientation-option");
+
+    if (navOrientationMode === "course-follow") {
+      if (iconEl) iconEl.textContent = "🧭";
+      if (labelEl) labelEl.textContent = "Via";
+    } else if (navOrientationMode === "north-follow") {
+      if (iconEl) iconEl.textContent = "⬆️";
+      if (labelEl) labelEl.textContent = "Norte";
+    } else {
+      if (iconEl) iconEl.textContent = "🗺️";
+      if (labelEl) labelEl.textContent = "Livre";
+    }
+
+    options.forEach(opt => {
+      const isSelected = opt.getAttribute("data-mode") === navOrientationMode;
+      opt.classList.toggle("selected", isSelected);
+      const check = opt.querySelector(".opt-check");
+      if (check) check.textContent = isSelected ? "✓" : "";
+    });
+  }
+
+  function setNavOrientationMode(mode) {
+    navOrientationMode = mode;
+    safeStorage.set(STORAGE_PREFIX + "nav_mode", mode);
+    if ((mode === "course-follow" || mode === "north-follow") && latestUserCoords) {
+      mapCenterCoords = { lat: latestUserCoords.lat, lon: latestUserCoords.lon };
+    }
+    syncOrientationUI();
+    renderStreetMapAndCar();
+  }
 
   // =========================================================
   // MAPA SIMPLES (OPENSTREETMAP EM ESCALA DE CINZA ESCURA — ZERO API KEY)
@@ -535,13 +729,18 @@
   }
 
   function renderStreetMapAndCar() {
+    const rotatorContainer = document.getElementById("map-rotator-container");
     const layer = document.getElementById("street-tiles-layer");
     const carMarker = document.getElementById("gps-car-marker");
     const carRotator = document.getElementById("car-icon-rotator");
-    if (!layer) return;
+    if (!layer || !rotatorContainer) return;
 
-    const width = window.innerWidth || 390;
-    const height = window.innerHeight || 844;
+    const width = rotatorContainer.offsetWidth || Math.max(window.innerWidth, window.innerHeight) * 1.5;
+    const height = rotatorContainer.offsetHeight || width;
+
+    const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
+    const mapRotationDeg = navOrientationMode === "course-follow" ? -heading : 0;
+    rotatorContainer.style.transform = "rotate(" + mapRotationDeg.toFixed(1) + "deg)";
 
     const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
     const topLeftWorldX = centerWorld.x - width / 2;
@@ -583,7 +782,7 @@
       }
     });
 
-    // Radares próximos plotados sobre os traçados das vias
+    // Radares próximos plotados sobre os traçados das vias (mantendo texto direito)
     Array.from(layer.querySelectorAll(".map-radar-dot")).forEach(dot => dot.remove());
     if (dfRadars && dfRadars.length > 0 && mapZoom >= 14) {
       for (let i = 0; i < dfRadars.length; i++) {
@@ -599,11 +798,12 @@
         dot.textContent = String(r.limite);
         dot.style.left = Math.round(rx) + "px";
         dot.style.top = Math.round(ry) + "px";
+        dot.style.transform = "rotate(" + (-mapRotationDeg).toFixed(1) + "deg)";
         layer.appendChild(dot);
       }
     }
 
-    // Posiciona o carrinho exatamente no ponto GPS geográfico (desloca-se sobre o mapa conforme o GPS)
+    // Posiciona o carrinho exatamente no ponto GPS geográfico
     const carCoords = latestUserCoords || DEFAULT_BSB_COORDS;
     const carWorld = latLonToWorldPixels(carCoords.lat, carCoords.lon, mapZoom);
     const carScreenX = carWorld.x - topLeftWorldX;
@@ -614,16 +814,30 @@
       carMarker.style.top = carScreenY.toFixed(1) + "px";
     }
 
-    const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
     if (carRotator) {
       carRotator.style.transform = "rotate(" + heading.toFixed(1) + "deg)";
     }
   }
 
-  // Arrastar e dar pinça de zoom livremente no mapa enquanto o carro permanece ancorado no ponto GPS
+  // Arrastar e dar pinça de zoom no mapa (ajustando delta de arrasto conforme rotação do mapa)
   const mapViewport = document.getElementById("map-viewport");
   let initialPinchDist = null;
   let initialPinchZoom = mapZoom;
+
+  function applyRotatedPanDelta(dx, dy) {
+    const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
+    const rotRad = navOrientationMode === "course-follow" ? (heading * Math.PI) / 180 : 0;
+    const worldDx = dx * Math.cos(rotRad) - dy * Math.sin(rotRad);
+    const worldDy = dx * Math.sin(rotRad) + dy * Math.cos(rotRad);
+
+    const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
+    mapCenterCoords = worldPixelsToLatLon(centerWorld.x - worldDx, centerWorld.y - worldDy, mapZoom);
+    if (navOrientationMode !== "free-pan") {
+      navOrientationMode = "free-pan";
+      syncOrientationUI();
+    }
+    renderStreetMapAndCar();
+  }
 
   if (mapViewport) {
     mapViewport.addEventListener("touchstart", (e) => {
@@ -645,10 +859,7 @@
         const dx = e.touches[0].clientX - dragStartPoint.x;
         const dy = e.touches[0].clientY - dragStartPoint.y;
         dragStartPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-
-        const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
-        mapCenterCoords = worldPixelsToLatLon(centerWorld.x - dx, centerWorld.y - dy, mapZoom);
-        renderStreetMapAndCar();
+        applyRotatedPanDelta(dx, dy);
       } else if (e.touches.length === 2 && initialPinchDist) {
         const currentDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -678,9 +889,7 @@
       const dx = e.clientX - dragStartPoint.x;
       const dy = e.clientY - dragStartPoint.y;
       dragStartPoint = { x: e.clientX, y: e.clientY };
-      const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
-      mapCenterCoords = worldPixelsToLatLon(centerWorld.x - dx, centerWorld.y - dy, mapZoom);
-      renderStreetMapAndCar();
+      applyRotatedPanDelta(dx, dy);
     });
 
     window.addEventListener("mouseup", () => {
@@ -1229,19 +1438,8 @@
     latestUserCoords = { lat: userLat, lon: userLon };
     latestSpeedKmh = speedKmh;
 
-    // Enquadra a região inicial na primeira leitura GPS e deixa o carro se mover livremente pelos pontos GPS do mapa
-    if (isFirstGpsFix) {
+    if (isFirstGpsFix || navOrientationMode === "course-follow" || navOrientationMode === "north-follow") {
       mapCenterCoords = { lat: userLat, lon: userLon };
-    } else {
-      const width = window.innerWidth || 390;
-      const height = window.innerHeight || 844;
-      const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
-      const carWorld = latLonToWorldPixels(userLat, userLon, mapZoom);
-      const screenX = carWorld.x - (centerWorld.x - width / 2);
-      const screenY = carWorld.y - (centerWorld.y - height / 2);
-      if (screenX < 40 || screenX > width - 40 || screenY < 95 || screenY > height - 150) {
-        mapCenterCoords = { lat: userLat, lon: userLon };
-      }
     }
 
     const btn = document.getElementById("btn-gps");
@@ -1337,6 +1535,8 @@
   const btnSound = document.getElementById("btn-radar-sound");
   const btnZoomIn = document.getElementById("btn-zoom-in");
   const btnZoomOut = document.getElementById("btn-zoom-out");
+  const btnOrientationToggle = document.getElementById("btn-orientation-toggle");
+  const orientationMenu = document.getElementById("orientation-menu");
 
   if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
   if (btnGps) btnGps.addEventListener("click", () => toggleGPS());
@@ -1356,8 +1556,29 @@
     });
   }
 
+  if (btnOrientationToggle && orientationMenu) {
+    btnOrientationToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      orientationMenu.classList.toggle("open");
+    });
+
+    orientationMenu.querySelectorAll(".orientation-option").forEach(opt => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const mode = opt.getAttribute("data-mode");
+        if (mode) setNavOrientationMode(mode);
+        orientationMenu.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("click", () => {
+      orientationMenu.classList.remove("open");
+    });
+  }
+
   // Inicialização automática com GPS ativado por padrão
   syncRadarSoundButton();
+  syncOrientationUI();
   renderStreetMapAndCar();
   updateRadarUI();
   refreshRadarsFromPardalDF();
