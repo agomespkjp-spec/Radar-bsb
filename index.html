@@ -38,7 +38,7 @@
   }
 
   /* =========================================================
-     MAPA GPS EM TELA CHEIA (RUAS DE BRASÍLIA SEM API KEY)
+     MAPA GPS LIMPO (APENAS TRAÇADOS DE RUAS E BLOCOS)
      ========================================================= */
   #map-viewport {
     position: fixed;
@@ -48,14 +48,7 @@
     z-index: 1;
     background: #0f172a;
     overflow: hidden;
-  }
-
-  #gmap-canvas {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    transform-origin: center center;
+    touch-action: none;
   }
 
   #street-tiles-layer {
@@ -64,7 +57,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #131f38;
+    background: #0f172a;
   }
 
   .map-tile-img {
@@ -74,8 +67,8 @@
     user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;
-    /* Tema escuro estilo GPS noturno preservando nomes e traçado das ruas */
-    filter: invert(92%) hue-rotate(180deg) brightness(96%) contrast(108%) saturate(125%);
+    /* CartoDB Dark Nolabels em alto contraste monocromático: apenas traçados das ruas e blocos, sem cores extras */
+    filter: grayscale(100%) brightness(145%) contrast(135%);
   }
 
   .map-radar-dot {
@@ -93,47 +86,40 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
     pointer-events: none;
     z-index: 4;
   }
 
-  /* Carrinho fixo no centro da tela GPS */
-  #center-car-overlay {
-    position: fixed;
-    top: 50%;
+  /* Carrinho ancorado na coordenada real do GPS sobre o mapa */
+  #gps-car-marker {
+    position: absolute;
     left: 50%;
-    transform: translate(-50%, -50%);
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
     z-index: 15;
     pointer-events: none;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
+    transition: left 0.25s linear, top 0.25s linear;
   }
 
   .car-pulse-ring {
     position: absolute;
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.36) 0%, rgba(56, 189, 248, 0) 70%);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(56, 189, 248, 0) 70%);
     animation: carPulse 2.2s infinite ease-out;
   }
 
   @keyframes carPulse {
     0% { transform: scale(0.75); opacity: 0.9; }
     100% { transform: scale(1.45); opacity: 0; }
-  }
-
-  .car-cone-beam {
-    position: absolute;
-    bottom: 24px;
-    width: 64px;
-    height: 68px;
-    background: linear-gradient(to top, rgba(56, 189, 248, 0.42), rgba(56, 189, 248, 0));
-    clip-path: polygon(25% 100%, 75% 100%, 100% 0%, 0% 0%);
-    pointer-events: none;
   }
 
   #car-icon-rotator {
@@ -143,8 +129,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
-    transition: transform 0.3s ease-out;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.65));
+    transition: transform 0.25s ease-out;
+  }
+
+  .car-cone-beam {
+    position: absolute;
+    bottom: 24px;
+    width: 58px;
+    height: 62px;
+    background: linear-gradient(to top, rgba(56, 189, 248, 0.42), rgba(56, 189, 248, 0));
+    clip-path: polygon(25% 100%, 75% 100%, 100% 0%, 0% 0%);
+    pointer-events: none;
   }
 
   /* =========================================================
@@ -229,7 +225,7 @@
     color: #fef3c7;
   }
 
-  /* Botões flutuantes laterais de controle do mapa */
+  /* APENAS OS BOTÕES + E - NO CANTO DIREITO */
   .map-side-controls {
     position: fixed;
     right: calc(env(safe-area-inset-right, 0px) + 12px);
@@ -250,24 +246,18 @@
     -webkit-backdrop-filter: blur(10px);
     color: #f8fafc;
     border: 1px solid rgba(56, 189, 248, 0.35);
-    font-size: 14px;
+    font-size: 18px;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  }
-
-  .btn-map-fab.active {
-    background: rgba(56, 189, 248, 0.30);
-    border-color: #38bdf8;
-    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
   /* =========================================================
-     PAINEL INFERIOR COMPACTO (APENAS A ÁREA CIRCULADA)
+     PAINEL INFERIOR COMPACTO
      ========================================================= */
   .bottom-hud {
     position: fixed;
@@ -393,103 +383,41 @@
     font-weight: 900;
     color: #ffffff;
   }
-
-  /* =========================================================
-     MODAL CONFIGURAÇÃO CHAVE API GOOGLE MAPS (OPCIONAL)
-     ========================================================= */
-  #api-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(2, 6, 23, 0.78);
-    backdrop-filter: blur(6px);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-
-  #api-modal.open {
-    display: flex;
-  }
-
-  .api-modal-card {
-    width: 100%;
-    max-width: 420px;
-    background: #131f38;
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    border-radius: 18px;
-    padding: 18px;
-    color: #f8fafc;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-  }
-
-  .api-modal-card h2 {
-    margin: 0 0 8px 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
-
-  .api-modal-card p {
-    margin: 0 0 12px 0;
-    font-size: 12px;
-    color: #cbd5e1;
-    line-height: 1.45;
-  }
-
-  .api-modal-card input {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.4);
-    background: #0f172a;
-    color: #ffffff;
-    font-size: 13px;
-    margin-bottom: 12px;
-  }
-
-  .api-modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
 </style>
 </head>
 <body>
 
-<!-- MAPA GPS EM TELA CHEIA -->
+<!-- MAPA GPS LIMPO (TRAÇADOS DE RUAS E BLOCOS + CARRINHO NO PONTO GPS) -->
 <div id="map-viewport">
-  <div id="gmap-canvas">
-    <div id="street-tiles-layer"></div>
+  <div id="street-tiles-layer"></div>
+
+  <!-- CARRINHO FIXADO NA COORDENADA GPS SOBRE O MAPA -->
+  <div id="gps-car-marker" aria-hidden="true">
+    <div class="car-pulse-ring"></div>
+    <div id="car-icon-rotator">
+      <div class="car-cone-beam"></div>
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="32" cy="35" rx="14" ry="23" fill="rgba(0,0,0,0.45)"/>
+        <rect x="19" y="10" width="26" height="44" rx="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+        <path d="M22 16C22 13.8 23.8 12 26 12H38C40.2 12 42 13.8 42 16V21H22V16Z" fill="#7dd3fc"/>
+        <path d="M22 21H42L40 29H24L22 21Z" fill="#0f172a"/>
+        <rect x="24" y="29" width="16" height="12" rx="3" fill="#e0f2fe"/>
+        <path d="M24 41H40L41.5 47H22.5L24 41Z" fill="#0f172a"/>
+        <rect x="21" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
+        <rect x="38" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
+        <rect x="21" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
+        <rect x="38" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
+      </svg>
+    </div>
   </div>
 </div>
 
-<!-- CARRINHO FIXO NO CENTRO DO MAPA -->
-<div id="center-car-overlay" aria-hidden="true">
-  <div class="car-pulse-ring"></div>
-  <div class="car-cone-beam"></div>
-  <div id="car-icon-rotator">
-    <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="32" cy="35" rx="14" ry="23" fill="rgba(0,0,0,0.42)"/>
-      <rect x="19" y="10" width="26" height="44" rx="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
-      <path d="M22 16C22 13.8 23.8 12 26 12H38C40.2 12 42 13.8 42 16V21H22V16Z" fill="#7dd3fc"/>
-      <path d="M22 21H42L40 29H24L22 21Z" fill="#0f172a"/>
-      <rect x="24" y="29" width="16" height="12" rx="3" fill="#e0f2fe"/>
-      <path d="M24 41H40L41.5 47H22.5L24 41Z" fill="#0f172a"/>
-      <rect x="21" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
-      <rect x="38" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
-      <rect x="21" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
-      <rect x="38" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
-    </svg>
-  </div>
-</div>
-
-<!-- CABEÇALHO FLUTUANTE (COM BOTÃO DE SOM NO LUGAR DO OLED) -->
+<!-- CABEÇALHO FLUTUANTE -->
 <header>
   <div class="header-inner">
     <div class="header-title-wrap">
       <h1>GPS Radar Brasília (DF)</h1>
-      <p id="gps-header-status">Toque em Ativar GPS para iniciar</p>
+      <p id="gps-header-status">Iniciando GPS...</p>
     </div>
     <div class="header-actions">
       <button type="button" id="btn-radar-sound" class="btn-pill active-green" title="Ativar ou silenciar alerta sonoro">
@@ -497,21 +425,18 @@
         <span id="radar-sound-label">Som: On</span>
       </button>
       <button type="button" id="btn-wakelock" class="btn-pill active-amber" title="Mantém a tela sempre acesa">☀️ Fixa</button>
-      <button type="button" id="btn-gps" class="btn-pill">Ativar GPS</button>
+      <button type="button" id="btn-gps" class="btn-pill active-green">GPS Ativo</button>
     </div>
   </div>
 </header>
 
-<!-- CONTROLES LATERAIS DO MAPA -->
+<!-- APENAS OS CONTROLES DE ZOOM (+ E -) -->
 <div class="map-side-controls">
-  <button type="button" id="btn-center-car" class="btn-map-fab active" title="Centralizar mapa no carrinho">🎯</button>
-  <button type="button" id="btn-map-heading" class="btn-map-fab active" title="Girar mapa conforme direção do carro">🧭</button>
   <button type="button" id="btn-zoom-in" class="btn-map-fab" title="Aproximar (+)">+</button>
   <button type="button" id="btn-zoom-out" class="btn-map-fab" title="Afastar (−)">−</button>
-  <button type="button" id="btn-api-key" class="btn-map-fab" title="Chave Google Maps JS API (opcional)">🔑</button>
 </div>
 
-<!-- HUD INFERIOR COMPACTO (APENAS O BLOCO CIRCULADO) -->
+<!-- HUD INFERIOR COMPACTO -->
 <div class="bottom-hud">
   <div id="radar-hud-card" class="radar-hud-card">
     <div class="radar-hud-body">
@@ -539,26 +464,11 @@
   </div>
 </div>
 
-<!-- MODAL DE CHAVE API GOOGLE MAPS (OPCIONAL) -->
-<div id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
-  <div class="api-modal-card">
-    <h2 id="api-modal-title">Chave Google Maps JavaScript API (Opcional)</h2>
-    <p>
-      As ruas de Brasília já carregam automaticamente no mapa sem precisar de chave. Se desejar usar a renderização vetorial da <strong>Google Maps JavaScript API</strong>, cole sua chave abaixo:
-    </p>
-    <input type="text" id="input-gmaps-key" placeholder="AIzaSy..." autocomplete="off">
-    <div class="api-modal-actions">
-      <button type="button" id="btn-close-api" class="btn-pill">Cancelar</button>
-      <button type="button" id="btn-save-api" class="btn-pill active-green">Salvar e Recarregar</button>
-    </div>
-  </div>
-</div>
-
 <audio id="bg-keepalive-audio" loop playsinline preload="none"></audio>
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gps_map_v3_";
+  const STORAGE_PREFIX = "bsb_radar_gps_map_v4_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -580,13 +490,9 @@
   let wakeLockSentinel = null;
   let wakeLockEnabled = true;
 
-  // Estado do Mapa
+  // Estado do Mapa: centro do mapa independente do ponto GPS do carro
   let mapZoom = 17;
-  let followCarCenter = true;
-  let headingUpMode = true;
-  let googleJsMap = null;
-  let googleRadarMarkers = [];
-  let manualPanOffset = { x: 0, y: 0 };
+  let mapCenterCoords = { lat: DEFAULT_BSB_COORDS.lat, lon: DEFAULT_BSB_COORDS.lon };
   let isDraggingMap = false;
   let dragStartPoint = { x: 0, y: 0 };
 
@@ -610,7 +516,7 @@
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
 
   // =========================================================
-  // RENDERIZADOR NATIVO DE RUAS EM TELA CHEIA (CARREGA SEM API KEY)
+  // MAPA SIMPLES (APENAS TRAÇADOS DE RUAS E BLOCOS + CARRO NO PONTO GPS)
   // =========================================================
   function latLonToWorldPixels(lat, lon, zoom) {
     const scale = 256 * Math.pow(2, zoom);
@@ -620,33 +526,31 @@
     return { x, y };
   }
 
-  function renderStreetTilesMap() {
-    if (googleJsMap) return;
+  function worldPixelsToLatLon(x, y, zoom) {
+    const scale = 256 * Math.pow(2, zoom);
+    const lon = (x / scale) * 360 - 180;
+    const n = Math.PI - (2 * Math.PI * y) / scale;
+    const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lat, lon };
+  }
+
+  function renderStreetMapAndCar() {
     const layer = document.getElementById("street-tiles-layer");
+    const carMarker = document.getElementById("gps-car-marker");
+    const carRotator = document.getElementById("car-icon-rotator");
     if (!layer) return;
 
-    const coords = latestUserCoords || DEFAULT_BSB_COORDS;
     const width = window.innerWidth || 390;
     const height = window.innerHeight || 844;
 
-    // Tamanho extra para cobrir os cantos quando o mapa gira conforme o curso
-    const diag = Math.ceil(Math.hypot(width, height)) + 64;
-    layer.style.width = diag + "px";
-    layer.style.height = diag + "px";
-    layer.style.left = Math.round((width - diag) / 2) + "px";
-    layer.style.top = Math.round((height - diag) / 2) + "px";
-
-    const centerWorld = latLonToWorldPixels(coords.lat, coords.lon, mapZoom);
-    const centerPxX = centerWorld.x - manualPanOffset.x;
-    const centerPxY = centerWorld.y - manualPanOffset.y;
-
-    const topLeftWorldX = centerPxX - diag / 2;
-    const topLeftWorldY = centerPxY - diag / 2;
+    const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
+    const topLeftWorldX = centerWorld.x - width / 2;
+    const topLeftWorldY = centerWorld.y - height / 2;
 
     const minTileX = Math.floor(topLeftWorldX / 256);
-    const maxTileX = Math.floor((topLeftWorldX + diag) / 256);
+    const maxTileX = Math.floor((topLeftWorldX + width) / 256);
     const minTileY = Math.floor(topLeftWorldY / 256);
-    const maxTileY = Math.floor((topLeftWorldY + diag) / 256);
+    const maxTileY = Math.floor((topLeftWorldY + height) / 256);
 
     const maxIndex = Math.pow(2, mapZoom);
     const activeKeys = new Set();
@@ -664,8 +568,9 @@
           img.className = "map-tile-img";
           img.setAttribute("data-tile", key);
           img.alt = "";
-          const sub = ["a", "b", "c"][(wrappedTx + ty) % 3];
-          img.src = "https://" + sub + ".tile.openstreetmap.org/" + mapZoom + "/" + wrappedTx + "/" + ty + ".png";
+          const sub = ["a", "b", "c", "d"][(wrappedTx + ty) % 4];
+          // CartoDB dark_nolabels: mostra apenas o traçado limpo das ruas e blocos sem poluição visual
+          img.src = "https://" + sub + ".basemaps.cartocdn.com/dark_nolabels/" + mapZoom + "/" + wrappedTx + "/" + ty + ".png";
           layer.appendChild(img);
         }
         img.style.left = Math.round(tx * 256 - topLeftWorldX) + "px";
@@ -679,16 +584,16 @@
       }
     });
 
-    // Desenha os radares próximos diretamente sobre as ruas visíveis
+    // Radares próximos plotados sobre os traçados das vias
     Array.from(layer.querySelectorAll(".map-radar-dot")).forEach(dot => dot.remove());
     if (dfRadars && dfRadars.length > 0 && mapZoom >= 14) {
       for (let i = 0; i < dfRadars.length; i++) {
         const r = dfRadars[i];
-        if (Math.abs(r.lat - coords.lat) > 0.045 || Math.abs(r.lon - coords.lon) > 0.045) continue;
+        if (Math.abs(r.lat - mapCenterCoords.lat) > 0.05 || Math.abs(r.lon - mapCenterCoords.lon) > 0.05) continue;
         const rWorld = latLonToWorldPixels(r.lat, r.lon, mapZoom);
         const rx = rWorld.x - topLeftWorldX;
         const ry = rWorld.y - topLeftWorldY;
-        if (rx < -20 || rx > diag + 20 || ry < -20 || ry > diag + 20) continue;
+        if (rx < -20 || rx > width + 20 || ry < -20 || ry > height + 20) continue;
 
         const dot = document.createElement("div");
         dot.className = "map-radar-dot";
@@ -698,165 +603,95 @@
         layer.appendChild(dot);
       }
     }
-  }
 
-  function initGoogleMapsEngine() {
-    const savedKey = (safeStorage.get(STORAGE_PREFIX + "gmaps_api_key") || "").trim();
-    const container = document.getElementById("gmap-canvas");
-    if (!container) return;
+    // Posiciona o carrinho exatamente no ponto GPS geográfico (desloca-se sobre o mapa conforme o GPS)
+    const carCoords = latestUserCoords || DEFAULT_BSB_COORDS;
+    const carWorld = latLonToWorldPixels(carCoords.lat, carCoords.lon, mapZoom);
+    const carScreenX = carWorld.x - topLeftWorldX;
+    const carScreenY = carWorld.y - topLeftWorldY;
 
-    // Carrega imediatamente as ruas de Brasília na tela
-    renderStreetTilesMap();
-
-    if (!savedKey) return;
-
-    window.__onGoogleMapsReady = function() {
-      try {
-        googleJsMap = new google.maps.Map(container, {
-          center: { lat: DEFAULT_BSB_COORDS.lat, lng: DEFAULT_BSB_COORDS.lon },
-          zoom: mapZoom,
-          disableDefaultUI: true,
-          gestureHandling: "greedy",
-          tilt: 45,
-          styles: [
-            { elementType: "geometry", stylers: [{ color: "#1d2c4d" }] },
-            { elementType: "labels.text.fill", stylers: [{ color: "#8ec3b9" }] },
-            { elementType: "labels.text.stroke", stylers: [{ color: "#1a3646" }] },
-            { featureType: "road", elementType: "geometry", stylers: [{ color: "#304a7d" }] },
-            { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#98a5be" }] },
-            { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#2c6675" }] },
-            { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#255763" }] },
-            { featureType: "water", elementType: "geometry", stylers: [{ color: "#0e1626" }] }
-          ]
-        });
-        googleJsMap.addListener("dragstart", () => {
-          followCarCenter = false;
-          syncMapControlButtons();
-        });
-        renderRadarMarkersOnGoogleMap();
-        updateMapCamera();
-      } catch (err) {
-        googleJsMap = null;
-        renderStreetTilesMap();
-      }
-    };
-
-    const script = document.createElement("script");
-    script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(savedKey) + "&callback=__onGoogleMapsReady";
-    script.async = true;
-    script.defer = true;
-    script.onerror = () => {
-      googleJsMap = null;
-      renderStreetTilesMap();
-    };
-    document.head.appendChild(script);
-  }
-
-  function renderRadarMarkersOnGoogleMap() {
-    if (!googleJsMap || typeof google === "undefined" || !google.maps) {
-      renderStreetTilesMap();
-      return;
+    if (carMarker) {
+      carMarker.style.left = carScreenX.toFixed(1) + "px";
+      carMarker.style.top = carScreenY.toFixed(1) + "px";
     }
-    googleRadarMarkers.forEach(m => m.setMap(null));
-    googleRadarMarkers = [];
-
-    dfRadars.forEach(r => {
-      const marker = new google.maps.Marker({
-        position: { lat: r.lat, lng: r.lon },
-        map: googleJsMap,
-        title: r.nome + " (" + r.limite + " km/h)",
-        label: {
-          text: String(r.limite),
-          color: "#ffffff",
-          fontSize: "10px",
-          fontWeight: "bold"
-        },
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: 11,
-          fillColor: "#dc2626",
-          fillOpacity: 0.95,
-          strokeColor: "#ffffff",
-          strokeWeight: 2
-        }
-      });
-      googleRadarMarkers.push(marker);
-    });
-  }
-
-  function updateMapCamera() {
-    const coords = latestUserCoords || DEFAULT_BSB_COORDS;
-    const container = document.getElementById("gmap-canvas");
-    const carRotator = document.getElementById("car-icon-rotator");
 
     const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
-    if (headingUpMode) {
-      if (googleJsMap && typeof googleJsMap.setHeading === "function") {
-        googleJsMap.setHeading(heading);
-        if (container) container.style.transform = "rotate(0deg)";
-      } else if (container) {
-        container.style.transform = "rotate(" + (-heading).toFixed(1) + "deg)";
-      }
-      if (carRotator) carRotator.style.transform = "rotate(0deg)";
-    } else {
-      if (googleJsMap && typeof googleJsMap.setHeading === "function") {
-        googleJsMap.setHeading(0);
-      }
-      if (container) container.style.transform = "rotate(0deg)";
-      if (carRotator) carRotator.style.transform = "rotate(" + heading.toFixed(1) + "deg)";
-    }
-
-    if (followCarCenter) {
-      manualPanOffset = { x: 0, y: 0 };
-    }
-
-    if (googleJsMap) {
-      if (followCarCenter) {
-        googleJsMap.setCenter({ lat: coords.lat, lng: coords.lon });
-      }
-      if (googleJsMap.getZoom() !== mapZoom) {
-        googleJsMap.setZoom(mapZoom);
-      }
-    } else {
-      renderStreetTilesMap();
+    if (carRotator) {
+      carRotator.style.transform = "rotate(" + heading.toFixed(1) + "deg)";
     }
   }
 
-  function syncMapControlButtons() {
-    const btnCenter = document.getElementById("btn-center-car");
-    const btnHeading = document.getElementById("btn-map-heading");
-    if (btnCenter) btnCenter.classList.toggle("active", followCarCenter);
-    if (btnHeading) btnHeading.classList.toggle("active", headingUpMode);
-  }
-
-  // Arrastar mapa com o dedo quando quiser explorar ruas ao redor
+  // Arrastar e dar pinça de zoom livremente no mapa enquanto o carro permanece ancorado no ponto GPS
   const mapViewport = document.getElementById("map-viewport");
+  let initialPinchDist = null;
+  let initialPinchZoom = mapZoom;
+
   if (mapViewport) {
     mapViewport.addEventListener("touchstart", (e) => {
-      if (googleJsMap || e.touches.length !== 1) return;
-      isDraggingMap = true;
-      dragStartPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.touches.length === 1) {
+        isDraggingMap = true;
+        dragStartPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      } else if (e.touches.length === 2) {
+        isDraggingMap = false;
+        initialPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        initialPinchZoom = mapZoom;
+      }
     }, { passive: true });
 
     mapViewport.addEventListener("touchmove", (e) => {
-      if (!isDraggingMap || googleJsMap || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - dragStartPoint.x;
-      const dy = e.touches[0].clientY - dragStartPoint.y;
-      dragStartPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      manualPanOffset.x += dx;
-      manualPanOffset.y += dy;
-      followCarCenter = false;
-      syncMapControlButtons();
-      renderStreetTilesMap();
+      if (isDraggingMap && e.touches.length === 1) {
+        const dx = e.touches[0].clientX - dragStartPoint.x;
+        const dy = e.touches[0].clientY - dragStartPoint.y;
+        dragStartPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+
+        const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
+        mapCenterCoords = worldPixelsToLatLon(centerWorld.x - dx, centerWorld.y - dy, mapZoom);
+        renderStreetMapAndCar();
+      } else if (e.touches.length === 2 && initialPinchDist) {
+        const currentDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const scaleRatio = currentDist / initialPinchDist;
+        const targetZoom = Math.max(12, Math.min(19, Math.round(initialPinchZoom + Math.log2(scaleRatio))));
+        if (targetZoom !== mapZoom) {
+          mapZoom = targetZoom;
+          renderStreetMapAndCar();
+        }
+      }
     }, { passive: true });
 
     mapViewport.addEventListener("touchend", () => {
       isDraggingMap = false;
+      initialPinchDist = null;
     }, { passive: true });
+
+    // Suporte também para arrastar com mouse no desktop
+    mapViewport.addEventListener("mousedown", (e) => {
+      isDraggingMap = true;
+      dragStartPoint = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDraggingMap) return;
+      const dx = e.clientX - dragStartPoint.x;
+      const dy = e.clientY - dragStartPoint.y;
+      dragStartPoint = { x: e.clientX, y: e.clientY };
+      const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
+      mapCenterCoords = worldPixelsToLatLon(centerWorld.x - dx, centerWorld.y - dy, mapZoom);
+      renderStreetMapAndCar();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDraggingMap = false;
+    });
   }
 
   window.addEventListener("resize", () => {
-    if (!googleJsMap) renderStreetTilesMap();
+    renderStreetMapAndCar();
   });
 
   // =========================================================
@@ -1116,7 +951,7 @@
       dfRadars = Array.isArray(fallbackList) ? fallbackList : [];
     }
 
-    renderRadarMarkersOnGoogleMap();
+    renderStreetMapAndCar();
     updateRadarUI();
   }
 
@@ -1354,7 +1189,7 @@
         btn.classList.remove("active-green");
       }
       if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
-      updateMapCamera();
+      renderStreetMapAndCar();
       updateRadarUI();
       return;
     }
@@ -1364,6 +1199,7 @@
   }
 
   function onGpsSuccess(position) {
+    const isFirstGpsFix = latestUserCoords === null;
     const userLat = position.coords.latitude;
     const userLon = position.coords.longitude;
     const accuracy = Math.round(position.coords.accuracy || 0);
@@ -1395,6 +1231,22 @@
     latestUserCoords = { lat: userLat, lon: userLon };
     latestSpeedKmh = speedKmh;
 
+    // Enquadra a região inicial na primeira leitura GPS e deixa o carro se mover livremente pelos pontos GPS do mapa
+    if (isFirstGpsFix) {
+      mapCenterCoords = { lat: userLat, lon: userLon };
+    } else {
+      // Se o carro sair da área visível da tela, traz a janela do mapa suavemente para acompanhá-lo
+      const width = window.innerWidth || 390;
+      const height = window.innerHeight || 844;
+      const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
+      const carWorld = latLonToWorldPixels(userLat, userLon, mapZoom);
+      const screenX = carWorld.x - (centerWorld.x - width / 2);
+      const screenY = carWorld.y - (centerWorld.y - height / 2);
+      if (screenX < 40 || screenX > width - 40 || screenY < 95 || screenY > height - 150) {
+        mapCenterCoords = { lat: userLat, lon: userLon };
+      }
+    }
+
     const btn = document.getElementById("btn-gps");
     if (btn) {
       btn.textContent = "GPS Ativo";
@@ -1407,7 +1259,7 @@
       headerStatus.textContent = "GPS conectado (±" + accuracy + "m)" + headingText;
     }
 
-    updateMapCamera();
+    renderStreetMapAndCar();
     updateRadarUI();
   }
 
@@ -1486,81 +1338,35 @@
   const btnWake = document.getElementById("btn-wakelock");
   const btnGps = document.getElementById("btn-gps");
   const btnSound = document.getElementById("btn-radar-sound");
-
-  const btnCenterCar = document.getElementById("btn-center-car");
-  const btnMapHeading = document.getElementById("btn-map-heading");
   const btnZoomIn = document.getElementById("btn-zoom-in");
   const btnZoomOut = document.getElementById("btn-zoom-out");
-  const btnApiKey = document.getElementById("btn-api-key");
-  const apiModal = document.getElementById("api-modal");
-  const btnCloseApi = document.getElementById("btn-close-api");
-  const btnSaveApi = document.getElementById("btn-save-api");
-  const inputGmapsKey = document.getElementById("input-gmaps-key");
 
   if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
   if (btnGps) btnGps.addEventListener("click", () => toggleGPS());
   if (btnSound) btnSound.addEventListener("click", () => toggleRadarSound());
 
-  if (btnCenterCar) {
-    btnCenterCar.addEventListener("click", () => {
-      followCarCenter = true;
-      manualPanOffset = { x: 0, y: 0 };
-      syncMapControlButtons();
-      updateMapCamera();
-    });
-  }
-
-  if (btnMapHeading) {
-    btnMapHeading.addEventListener("click", () => {
-      headingUpMode = !headingUpMode;
-      syncMapControlButtons();
-      updateMapCamera();
-    });
-  }
-
   if (btnZoomIn) {
     btnZoomIn.addEventListener("click", () => {
       mapZoom = Math.min(19, mapZoom + 1);
-      updateMapCamera();
+      renderStreetMapAndCar();
     });
   }
 
   if (btnZoomOut) {
     btnZoomOut.addEventListener("click", () => {
       mapZoom = Math.max(12, mapZoom - 1);
-      updateMapCamera();
+      renderStreetMapAndCar();
     });
   }
 
-  if (btnApiKey && apiModal) {
-    btnApiKey.addEventListener("click", () => {
-      if (inputGmapsKey) {
-        inputGmapsKey.value = safeStorage.get(STORAGE_PREFIX + "gmaps_api_key") || "";
-      }
-      apiModal.classList.add("open");
-    });
-  }
-
-  if (btnCloseApi && apiModal) {
-    btnCloseApi.addEventListener("click", () => apiModal.classList.remove("open"));
-  }
-
-  if (btnSaveApi && apiModal) {
-    btnSaveApi.addEventListener("click", () => {
-      const val = inputGmapsKey ? inputGmapsKey.value.trim() : "";
-      safeStorage.set(STORAGE_PREFIX + "gmaps_api_key", val);
-      apiModal.classList.remove("open");
-      window.location.reload();
-    });
-  }
-
-  // Inicialização leve e imediata
+  // Inicialização automática com GPS ativado por padrão
   syncRadarSoundButton();
-  syncMapControlButtons();
-  initGoogleMapsEngine();
-  updateMapCamera();
+  renderStreetMapAndCar();
   updateRadarUI();
   refreshRadarsFromPardalDF();
+  requestScreenWakeLock();
+  enableBackgroundEngine();
+  startGpsWatch();
 })();
 </script>
 </body>
