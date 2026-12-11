@@ -6,15 +6,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Radar Brasília">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#090d16">
 <title>Monitor de Radares GPS — Brasília (DF)</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: rgba(15, 23, 42, 0.92);
+    --bg: #090d16;
+    --card: rgba(13, 19, 33, 0.88);
     --text: #f8fafc;
     --muted: #94a3b8;
-    --border: rgba(56, 189, 248, 0.35);
+    --border: rgba(56, 189, 248, 0.28);
     --accent: #38bdf8;
     --ok: #22c55e;
     --warn: #f59e0b;
@@ -32,13 +32,13 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
     color: var(--text);
   }
 
   /* =========================================================
-     MAPA GPS LIMPO (APENAS TRAÇADOS DE RUAS E BLOCOS SEM API KEY)
+     MAPA GOOGLE MAPS COM ESTILO MODERNO (DARK NAVIGATION)
      ========================================================= */
   #map-viewport {
     position: fixed;
@@ -46,22 +46,22 @@
     width: 100%;
     height: 100%;
     z-index: 1;
-    background: #e2e8f0;
+    background: #172030;
     overflow: hidden;
     touch-action: none;
   }
 
-  /* Camada rotacionável para modo "Sentido da Via" (Course-Up) */
+  /* Camada rotacionável exclusiva para "Sentido da Via" (Course-Up) */
   #map-rotator-container {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 150vmax;
-    height: 150vmax;
-    margin-left: -75vmax;
-    margin-top: -75vmax;
+    width: 155vmax;
+    height: 155vmax;
+    margin-left: -77.5vmax;
+    margin-top: -77.5vmax;
     transform-origin: 50% 50%;
-    transition: transform 0.3s ease-out;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
 
@@ -71,9 +71,10 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #e2e8f0;
+    background: #172030;
   }
 
+  /* Filtro moderno estilo Google Maps Dark Navigation aplicado aos tiles do Google */
   .map-tile-img {
     position: absolute;
     width: 256px;
@@ -81,27 +82,29 @@
     user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;
+    filter: invert(91%) hue-rotate(186deg) saturate(1.45) contrast(1.06) brightness(0.94);
   }
 
+  /* Marcadores de radar no mapa com visual moderno */
   .map-radar-dot {
     position: absolute;
-    width: 22px;
-    height: 22px;
-    margin-left: -11px;
-    margin-top: -11px;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
     border-radius: 50%;
     background: #ffffff;
-    border: 3px solid #dc2626;
+    border: 3.5px solid #ef4444;
     color: #0f172a;
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.25);
     pointer-events: none;
     z-index: 4;
-    transition: transform 0.3s ease-out;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Carrinho ancorado na coordenada real do GPS sobre o mapa */
@@ -109,55 +112,55 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 48px;
-    height: 48px;
-    margin-left: -24px;
-    margin-top: -24px;
+    width: 52px;
+    height: 52px;
+    margin-left: -26px;
+    margin-top: -26px;
     z-index: 15;
     pointer-events: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: left 0.25s linear, top 0.25s linear;
+    transition: left 0.22s linear, top 0.22s linear;
   }
 
   .car-pulse-ring {
     position: absolute;
-    width: 72px;
-    height: 72px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(56, 189, 248, 0) 70%);
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.36) 0%, rgba(56, 189, 248, 0) 70%);
     animation: carPulse 2.2s infinite ease-out;
   }
 
   @keyframes carPulse {
-    0% { transform: scale(0.75); opacity: 0.9; }
-    100% { transform: scale(1.45); opacity: 0; }
+    0% { transform: scale(0.75); opacity: 0.95; }
+    100% { transform: scale(1.5); opacity: 0; }
   }
 
   #car-icon-rotator {
     position: relative;
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.65));
-    transition: transform 0.25s ease-out;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+    transition: transform 0.22s ease-out;
   }
 
   .car-cone-beam {
     position: absolute;
-    bottom: 24px;
-    width: 58px;
-    height: 62px;
-    background: linear-gradient(to top, rgba(56, 189, 248, 0.42), rgba(56, 189, 248, 0));
-    clip-path: polygon(25% 100%, 75% 100%, 100% 0%, 0% 0%);
+    bottom: 26px;
+    width: 66px;
+    height: 74px;
+    background: linear-gradient(to top, rgba(56, 189, 248, 0.45), rgba(56, 189, 248, 0));
+    clip-path: polygon(26% 100%, 74% 100%, 100% 0%, 0% 0%);
     pointer-events: none;
   }
 
   /* =========================================================
-     CABEÇALHO FLUTUANTE SOBRE O MAPA
+     CABEÇALHO FLUTUANTE MODERNO (GLASSMORPHISM)
      ========================================================= */
   header {
     position: fixed;
@@ -165,16 +168,16 @@
     left: 0;
     right: 0;
     z-index: 40;
-    background: linear-gradient(180deg, rgba(11, 25, 48, 0.96) 0%, rgba(15, 23, 42, 0.90) 100%);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(180deg, rgba(9, 13, 22, 0.92) 0%, rgba(15, 23, 42, 0.78) 100%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     color: #fff;
     padding-top: calc(env(safe-area-inset-top, 10px) + 8px);
-    padding-left: calc(env(safe-area-inset-left, 0px) + 12px);
-    padding-right: calc(env(safe-area-inset-right, 0px) + 12px);
+    padding-left: calc(env(safe-area-inset-left, 0px) + 14px);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 14px);
     padding-bottom: 10px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     pointer-events: auto;
   }
 
@@ -191,29 +194,33 @@
     margin: 0 0 2px 0;
     font-size: clamp(15px, 4vw, 18px);
     font-weight: 800;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.35px;
     line-height: 1.15;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .header-title-wrap p {
     margin: 0;
     font-size: 11px;
-    color: #cbd5e1;
+    color: #94a3b8;
+    font-weight: 500;
   }
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-shrink: 0;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
 
   .btn-pill {
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.30);
+    background: rgba(255, 255, 255, 0.09);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     padding: 7px 11px;
     font-size: 11px;
@@ -224,26 +231,31 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-pill:active {
+    transform: scale(0.96);
   }
 
   .btn-pill.active-green {
-    background: rgba(34, 197, 94, 0.30);
-    border-color: #4ade80;
+    background: rgba(34, 197, 94, 0.22);
+    border-color: rgba(74, 222, 128, 0.65);
     color: #dcfce7;
   }
 
   .btn-pill.active-amber {
-    background: rgba(245, 158, 11, 0.30);
-    border-color: #fbbf24;
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(251, 191, 36, 0.65);
     color: #fef3c7;
   }
 
   /* =========================================================
-     CONTROLES LATERAIS ALINHADOS DENTRO DO MAPA (+, − E ORIENTAÇÃO)
+     CONTROLES LATERAIS MODERNOS (+, − E RECENTRALIZAR NA VIA)
      ========================================================= */
   .map-side-controls {
     position: fixed;
-    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    right: calc(env(safe-area-inset-right, 0px) + 14px);
     top: 50%;
     transform: translateY(-50%);
     z-index: 35;
@@ -257,28 +269,29 @@
   .zoom-pill-group {
     display: flex;
     flex-direction: column;
-    background: rgba(15, 23, 42, 0.92);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 14px;
+    background: rgba(13, 19, 33, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
   }
 
   .btn-zoom-step {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     background: transparent;
     color: #f8fafc;
     border: none;
-    font-size: 19px;
-    font-weight: 800;
+    font-size: 20px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
+    transition: background 0.15s ease;
   }
 
   .btn-zoom-step:active {
@@ -288,99 +301,43 @@
   .zoom-divider {
     height: 1px;
     width: 100%;
-    background: rgba(56, 189, 248, 0.22);
+    background: rgba(148, 163, 184, 0.16);
   }
 
-  /* Botão e menu dos tipos de orientação de navegação */
-  .nav-orientation-wrap {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-
-  .btn-orientation-fab {
-    height: 42px;
-    min-width: 42px;
-    padding: 0 11px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.92);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: #f8fafc;
-    border: 1px solid rgba(56, 189, 248, 0.42);
+  .btn-recenter-via {
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 16px;
+    background: rgba(13, 19, 33, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #e0f2fe;
+    border: 1px solid rgba(56, 189, 248, 0.45);
     font-size: 11px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     cursor: pointer;
     touch-action: manipulation;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
     white-space: nowrap;
+    transition: all 0.2s ease;
   }
 
-  .btn-orientation-fab.active-blue {
+  .btn-recenter-via.locked {
+    background: rgba(14, 116, 144, 0.35);
     border-color: #38bdf8;
-    background: rgba(14, 116, 144, 0.45);
-    color: #e0f2fe;
-  }
-
-  .orientation-menu {
-    position: absolute;
-    right: 0;
-    bottom: 50px;
-    min-width: 198px;
-    background: rgba(15, 23, 42, 0.97);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    border-radius: 14px;
-    padding: 6px;
-    display: none;
-    flex-direction: column;
-    gap: 4px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
-    z-index: 50;
-  }
-
-  .orientation-menu.open {
-    display: flex;
-  }
-
-  .orientation-option {
-    width: 100%;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    padding: 8px 10px;
-    color: #e2e8f0;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  .orientation-option-left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .orientation-option.selected {
-    background: rgba(56, 189, 248, 0.22);
-    border-color: rgba(56, 189, 248, 0.55);
     color: #ffffff;
   }
 
+  .btn-recenter-via:active {
+    transform: scale(0.96);
+  }
+
   /* =========================================================
-     PAINEL INFERIOR COMPACTO
+     PAINEL INFERIOR COMPACTO (HUD MODERNO)
      ========================================================= */
   .bottom-hud {
     position: fixed;
@@ -388,7 +345,7 @@
     left: 0;
     right: 0;
     z-index: 40;
-    padding: 0 12px calc(env(safe-area-inset-bottom, 10px) + 12px);
+    padding: 0 14px calc(env(safe-area-inset-bottom, 10px) + 14px);
     pointer-events: none;
     display: flex;
     flex-direction: column;
@@ -400,51 +357,52 @@
     width: 100%;
     max-width: 560px;
     background: var(--card);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    padding: 12px 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-    transition: background 0.25s ease, border-color 0.25s ease;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 24px;
+    padding: 14px 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .radar-hud-card.alert-danger {
-    background: rgba(69, 10, 10, 0.95);
+    background: rgba(69, 10, 10, 0.94);
     border-color: #ef4444;
-    box-shadow: 0 0 28px rgba(239, 68, 68, 0.78);
+    box-shadow: 0 0 32px rgba(239, 68, 68, 0.82);
   }
 
   .radar-hud-body {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   .speed-limit-sign {
-    width: 64px;
-    height: 64px;
+    width: 66px;
+    height: 66px;
     border-radius: 50%;
     background: #ffffff;
-    border: 6px solid #dc2626;
+    border: 6px solid #ef4444;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
     font-variant-numeric: tabular-nums;
   }
 
   .speed-limit-num {
-    font-size: 23px;
+    font-size: 24px;
     font-weight: 900;
-    color: #0f172a;
+    color: #090d16;
     line-height: 1;
+    letter-spacing: -0.5px;
   }
 
   .speed-limit-unit {
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 800;
     color: #334155;
     margin-top: 1px;
@@ -456,7 +414,7 @@
   }
 
   .radar-next-title {
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 800;
     color: #ffffff;
     line-height: 1.2;
@@ -467,7 +425,7 @@
 
   .radar-next-sub {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(203, 213, 225, 0.85);
     margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -478,15 +436,15 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .hud-metric-pill {
     flex: 1;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
-    padding: 5px 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 6px 10px;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -498,11 +456,12 @@
     font-size: 9.5px;
     font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.3px;
     color: #94a3b8;
   }
 
   .hud-metric-val {
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 900;
     color: #ffffff;
   }
@@ -510,7 +469,7 @@
 </head>
 <body>
 
-<!-- MAPA GPS LIMPO (TRAÇADOS DE RUAS E BLOCOS + CARRINHO NO PONTO GPS) -->
+<!-- MAPA GOOGLE MAPS MODERNO COM ORIENTAÇÃO EXCLUSIVA NO SENTIDO DA VIA -->
 <div id="map-viewport">
   <div id="map-rotator-container">
     <div id="street-tiles-layer"></div>
@@ -520,13 +479,13 @@
       <div class="car-pulse-ring"></div>
       <div id="car-icon-rotator">
         <div class="car-cone-beam"></div>
-        <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="32" cy="35" rx="14" ry="23" fill="rgba(0,0,0,0.45)"/>
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="32" cy="35" rx="14" ry="23" fill="rgba(0,0,0,0.5)"/>
           <rect x="19" y="10" width="26" height="44" rx="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
           <path d="M22 16C22 13.8 23.8 12 26 12H38C40.2 12 42 13.8 42 16V21H22V16Z" fill="#7dd3fc"/>
-          <path d="M22 21H42L40 29H24L22 21Z" fill="#0f172a"/>
+          <path d="M22 21H42L40 29H24L22 21Z" fill="#090d16"/>
           <rect x="24" y="29" width="16" height="12" rx="3" fill="#e0f2fe"/>
-          <path d="M24 41H40L41.5 47H22.5L24 41Z" fill="#0f172a"/>
+          <path d="M24 41H40L41.5 47H22.5L24 41Z" fill="#090d16"/>
           <rect x="21" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
           <rect x="38" y="10.5" width="5" height="2.2" rx="1" fill="#fef08a"/>
           <rect x="21" y="51.2" width="5" height="2" rx="1" fill="#ef4444"/>
@@ -555,7 +514,7 @@
   </div>
 </header>
 
-<!-- CONTROLES LATERAIS ALINHADOS DENTRO DO MAPA (+, − E ORIENTAÇÃO DE NAVEGAÇÃO) -->
+<!-- CONTROLES LATERAIS (+, − E RECENTRALIZAR NO SENTIDO DA VIA) -->
 <div class="map-side-controls">
   <div class="zoom-pill-group">
     <button type="button" id="btn-zoom-in" class="btn-zoom-step" title="Aproximar (+)">+</button>
@@ -563,27 +522,10 @@
     <button type="button" id="btn-zoom-out" class="btn-zoom-step" title="Afastar (−)">−</button>
   </div>
 
-  <div class="nav-orientation-wrap">
-    <div id="orientation-menu" class="orientation-menu" role="menu" aria-label="Tipos de orientação de navegação">
-      <button type="button" class="orientation-option selected" data-mode="course-follow" role="menuitem">
-        <span class="orientation-option-left"><span>🧭</span><span>Sentido da Via</span></span>
-        <span class="opt-check">✓</span>
-      </button>
-      <button type="button" class="orientation-option" data-mode="north-follow" role="menuitem">
-        <span class="orientation-option-left"><span>⬆️</span><span>Norte Fixo</span></span>
-        <span class="opt-check"></span>
-      </button>
-      <button type="button" class="orientation-option" data-mode="free-pan" role="menuitem">
-        <span class="orientation-option-left"><span>🗺️</span><span>Mapa Livre</span></span>
-        <span class="opt-check"></span>
-      </button>
-    </div>
-
-    <button type="button" id="btn-orientation-toggle" class="btn-orientation-fab active-blue" title="Tipos de orientação de navegação">
-      <span id="orientation-btn-icon">🧭</span>
-      <span id="orientation-btn-label">Via</span>
-    </button>
-  </div>
+  <button type="button" id="btn-recenter-via" class="btn-recenter-via locked" title="Centralizar no veículo no sentido da via">
+    <span>🧭</span>
+    <span>Sentido da Via</span>
+  </button>
 </div>
 
 <!-- HUD INFERIOR COMPACTO -->
@@ -618,7 +560,7 @@
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gps_map_v6_";
+  const STORAGE_PREFIX = "bsb_radar_gmaps_v7_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -640,11 +582,10 @@
   let wakeLockSentinel = null;
   let wakeLockEnabled = true;
 
-  // Estado do Mapa e Tipos de Orientação de Navegação
-  // Modos: "course-follow" (Sentido da Via), "north-follow" (Norte Fixo), "free-pan" (Mapa Livre)
+  // Estado do Mapa Google Maps — Orientação exclusivamente no Sentido da Via (Course-Up)
   let mapZoom = 17;
   let mapCenterCoords = { lat: DEFAULT_BSB_COORDS.lat, lon: DEFAULT_BSB_COORDS.lon };
-  let navOrientationMode = "course-follow";
+  let followVehicleLocked = true;
   let isDraggingMap = false;
   let dragStartPoint = { x: 0, y: 0 };
 
@@ -666,50 +607,15 @@
   };
 
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
-  const savedMode = safeStorage.get(STORAGE_PREFIX + "nav_mode");
-  if (savedMode === "course-follow" || savedMode === "north-follow" || savedMode === "free-pan") {
-    navOrientationMode = savedMode;
+
+  function syncFollowButtonUI() {
+    const btn = document.getElementById("btn-recenter-via");
+    if (!btn) return;
+    btn.classList.toggle("locked", followVehicleLocked);
   }
 
   // =========================================================
-  // ORIENTAÇÃO DE NAVEGAÇÃO (SENTIDO DA VIA / NORTE FIXO / MAPA LIVRE)
-  // =========================================================
-  function syncOrientationUI() {
-    const iconEl = document.getElementById("orientation-btn-icon");
-    const labelEl = document.getElementById("orientation-btn-label");
-    const options = document.querySelectorAll(".orientation-option");
-
-    if (navOrientationMode === "course-follow") {
-      if (iconEl) iconEl.textContent = "🧭";
-      if (labelEl) labelEl.textContent = "Via";
-    } else if (navOrientationMode === "north-follow") {
-      if (iconEl) iconEl.textContent = "⬆️";
-      if (labelEl) labelEl.textContent = "Norte";
-    } else {
-      if (iconEl) iconEl.textContent = "🗺️";
-      if (labelEl) labelEl.textContent = "Livre";
-    }
-
-    options.forEach(opt => {
-      const isSelected = opt.getAttribute("data-mode") === navOrientationMode;
-      opt.classList.toggle("selected", isSelected);
-      const check = opt.querySelector(".opt-check");
-      if (check) check.textContent = isSelected ? "✓" : "";
-    });
-  }
-
-  function setNavOrientationMode(mode) {
-    navOrientationMode = mode;
-    safeStorage.set(STORAGE_PREFIX + "nav_mode", mode);
-    if ((mode === "course-follow" || mode === "north-follow") && latestUserCoords) {
-      mapCenterCoords = { lat: latestUserCoords.lat, lon: latestUserCoords.lon };
-    }
-    syncOrientationUI();
-    renderStreetMapAndCar();
-  }
-
-  // =========================================================
-  // MAPA SIMPLES (OPENSTREETMAP EM ESCALA DE CINZA ESCURA — ZERO API KEY)
+  // GOOGLE MAPS (TILES OFICIAIS COM VISUAL MODERNO DARK NAV + SENTIDO DA VIA)
   // =========================================================
   function latLonToWorldPixels(lat, lon, zoom) {
     const scale = 256 * Math.pow(2, zoom);
@@ -727,6 +633,11 @@
     return { lat, lon };
   }
 
+  function getGoogleMapsTileUrl(x, y, z) {
+    const server = (x + y) & 3;
+    return "https://mt" + server + ".google.com/vt/lyrs=m&hl=pt-BR&x=" + x + "&y=" + y + "&z=" + z + "&scale=2";
+  }
+
   function renderStreetMapAndCar() {
     const rotatorContainer = document.getElementById("map-rotator-container");
     const layer = document.getElementById("street-tiles-layer");
@@ -734,11 +645,12 @@
     const carRotator = document.getElementById("car-icon-rotator");
     if (!layer || !rotatorContainer) return;
 
-    const width = rotatorContainer.offsetWidth || Math.max(window.innerWidth, window.innerHeight) * 1.5;
+    const width = rotatorContainer.offsetWidth || Math.max(window.innerWidth, window.innerHeight) * 1.55;
     const height = rotatorContainer.offsetHeight || width;
 
+    // Orientação sempre alinhada ao sentido da via (Course-Up)
     const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
-    const mapRotationDeg = navOrientationMode === "course-follow" ? -heading : 0;
+    const mapRotationDeg = -heading;
     rotatorContainer.style.transform = "rotate(" + mapRotationDeg.toFixed(1) + "deg)";
 
     const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
@@ -766,8 +678,7 @@
           img.className = "map-tile-img";
           img.setAttribute("data-tile", key);
           img.alt = "";
-          const sub = ["a", "b", "c"][(wrappedTx + ty) % 3];
-          img.src = "https://" + sub + ".tile.openstreetmap.org/" + mapZoom + "/" + wrappedTx + "/" + ty + ".png";
+          img.src = getGoogleMapsTileUrl(wrappedTx, ty, mapZoom);
           layer.appendChild(img);
         }
         img.style.left = Math.round(tx * 256 - topLeftWorldX) + "px";
@@ -781,7 +692,7 @@
       }
     });
 
-    // Radares próximos plotados sobre os traçados das vias (mantendo texto direito)
+    // Radares próximos plotados no mapa com rotação compensada para leitura legível
     Array.from(layer.querySelectorAll(".map-radar-dot")).forEach(dot => dot.remove());
     if (dfRadars && dfRadars.length > 0 && mapZoom >= 14) {
       for (let i = 0; i < dfRadars.length; i++) {
@@ -790,7 +701,7 @@
         const rWorld = latLonToWorldPixels(r.lat, r.lon, mapZoom);
         const rx = rWorld.x - topLeftWorldX;
         const ry = rWorld.y - topLeftWorldY;
-        if (rx < -20 || rx > width + 20 || ry < -20 || ry > height + 20) continue;
+        if (rx < -24 || rx > width + 24 || ry < -24 || ry > height + 24) continue;
 
         const dot = document.createElement("div");
         dot.className = "map-radar-dot";
@@ -802,7 +713,7 @@
       }
     }
 
-    // Posiciona o carrinho exatamente no ponto GPS geográfico
+    // Posiciona o carrinho na coordenada GPS real apontando para cima na via
     const carCoords = latestUserCoords || DEFAULT_BSB_COORDS;
     const carWorld = latLonToWorldPixels(carCoords.lat, carCoords.lon, mapZoom);
     const carScreenX = carWorld.x - topLeftWorldX;
@@ -818,22 +729,22 @@
     }
   }
 
-  // Arrastar e dar pinça de zoom no mapa (ajustando delta de arrasto conforme rotação do mapa)
+  // Arrastar e dar pinça de zoom no mapa mantendo a orientação no sentido da via
   const mapViewport = document.getElementById("map-viewport");
   let initialPinchDist = null;
   let initialPinchZoom = mapZoom;
 
   function applyRotatedPanDelta(dx, dy) {
     const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
-    const rotRad = navOrientationMode === "course-follow" ? (heading * Math.PI) / 180 : 0;
+    const rotRad = (heading * Math.PI) / 180;
     const worldDx = dx * Math.cos(rotRad) - dy * Math.sin(rotRad);
     const worldDy = dx * Math.sin(rotRad) + dy * Math.cos(rotRad);
 
     const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
     mapCenterCoords = worldPixelsToLatLon(centerWorld.x - worldDx, centerWorld.y - worldDy, mapZoom);
-    if (navOrientationMode !== "free-pan") {
-      navOrientationMode = "free-pan";
-      syncOrientationUI();
+    if (followVehicleLocked) {
+      followVehicleLocked = false;
+      syncFollowButtonUI();
     }
     renderStreetMapAndCar();
   }
@@ -865,7 +776,7 @@
           e.touches[0].clientY - e.touches[1].clientY
         );
         const scaleRatio = currentDist / initialPinchDist;
-        const targetZoom = Math.max(12, Math.min(19, Math.round(initialPinchZoom + Math.log2(scaleRatio))));
+        const targetZoom = Math.max(12, Math.min(20, Math.round(initialPinchZoom + Math.log2(scaleRatio))));
         if (targetZoom !== mapZoom) {
           mapZoom = targetZoom;
           renderStreetMapAndCar();
@@ -1437,7 +1348,7 @@
     latestUserCoords = { lat: userLat, lon: userLon };
     latestSpeedKmh = speedKmh;
 
-    if (isFirstGpsFix || navOrientationMode === "course-follow" || navOrientationMode === "north-follow") {
+    if (isFirstGpsFix || followVehicleLocked) {
       mapCenterCoords = { lat: userLat, lon: userLon };
     }
 
@@ -1534,8 +1445,7 @@
   const btnSound = document.getElementById("btn-radar-sound");
   const btnZoomIn = document.getElementById("btn-zoom-in");
   const btnZoomOut = document.getElementById("btn-zoom-out");
-  const btnOrientationToggle = document.getElementById("btn-orientation-toggle");
-  const orientationMenu = document.getElementById("orientation-menu");
+  const btnRecenterVia = document.getElementById("btn-recenter-via");
 
   if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
   if (btnGps) btnGps.addEventListener("click", () => toggleGPS());
@@ -1543,7 +1453,7 @@
 
   if (btnZoomIn) {
     btnZoomIn.addEventListener("click", () => {
-      mapZoom = Math.min(19, mapZoom + 1);
+      mapZoom = Math.min(20, mapZoom + 1);
       renderStreetMapAndCar();
     });
   }
@@ -1555,29 +1465,20 @@
     });
   }
 
-  if (btnOrientationToggle && orientationMenu) {
-    btnOrientationToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      orientationMenu.classList.toggle("open");
-    });
-
-    orientationMenu.querySelectorAll(".orientation-option").forEach(opt => {
-      opt.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const mode = opt.getAttribute("data-mode");
-        if (mode) setNavOrientationMode(mode);
-        orientationMenu.classList.remove("open");
-      });
-    });
-
-    document.addEventListener("click", () => {
-      orientationMenu.classList.remove("open");
+  if (btnRecenterVia) {
+    btnRecenterVia.addEventListener("click", () => {
+      followVehicleLocked = true;
+      syncFollowButtonUI();
+      if (latestUserCoords) {
+        mapCenterCoords = { lat: latestUserCoords.lat, lon: latestUserCoords.lon };
+      }
+      renderStreetMapAndCar();
     });
   }
 
   // Inicialização automática com GPS ativado por padrão
   syncRadarSoundButton();
-  syncOrientationUI();
+  syncFollowButtonUI();
   renderStreetMapAndCar();
   updateRadarUI();
   refreshRadarsFromPardalDF();
