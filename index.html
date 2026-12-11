@@ -51,17 +51,16 @@
     touch-action: none;
   }
 
-  /* Camada rotacionável exclusiva para "Sentido da Via" (Course-Up) */
   #map-rotator-container {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 155vmax;
-    height: 155vmax;
-    margin-left: -77.5vmax;
-    margin-top: -77.5vmax;
+    width: 150vmax;
+    height: 150vmax;
+    margin-left: -75vmax;
+    margin-top: -75vmax;
     transform-origin: 50% 50%;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.25s ease-out;
     will-change: transform;
   }
 
@@ -74,7 +73,6 @@
     background: #172030;
   }
 
-  /* Filtro moderno estilo Google Maps Dark Navigation aplicado aos tiles do Google */
   .map-tile-img {
     position: absolute;
     width: 256px;
@@ -85,7 +83,6 @@
     filter: invert(91%) hue-rotate(186deg) saturate(1.45) contrast(1.06) brightness(0.94);
   }
 
-  /* Marcadores de radar no mapa com visual moderno */
   .map-radar-dot {
     position: absolute;
     width: 26px;
@@ -104,10 +101,8 @@
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.25);
     pointer-events: none;
     z-index: 4;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Carrinho ancorado na coordenada real do GPS sobre o mapa */
   #gps-car-marker {
     position: absolute;
     left: 50%;
@@ -121,7 +116,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: left 0.22s linear, top 0.22s linear;
   }
 
   .car-pulse-ring {
@@ -146,7 +140,7 @@
     align-items: center;
     justify-content: center;
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
-    transition: transform 0.22s ease-out;
+    transition: transform 0.2s ease-out;
   }
 
   .car-cone-beam {
@@ -168,9 +162,9 @@
     left: 0;
     right: 0;
     z-index: 40;
-    background: linear-gradient(180deg, rgba(9, 13, 22, 0.92) 0%, rgba(15, 23, 42, 0.78) 100%);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    background: linear-gradient(180deg, rgba(9, 13, 22, 0.92) 0%, rgba(15, 23, 42, 0.82) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     color: #fff;
     padding-top: calc(env(safe-area-inset-top, 10px) + 8px);
@@ -196,9 +190,7 @@
     font-weight: 800;
     letter-spacing: -0.35px;
     line-height: 1.15;
-    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #ffffff;
   }
 
   .header-title-wrap p {
@@ -231,7 +223,6 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: all 0.2s ease;
   }
 
   .btn-pill:active {
@@ -251,7 +242,7 @@
   }
 
   /* =========================================================
-     CONTROLES LATERAIS MODERNOS (+ E −)
+     CONTROLES LATERAIS (+ E −)
      ========================================================= */
   .map-side-controls {
     position: fixed;
@@ -269,9 +260,9 @@
   .zoom-pill-group {
     display: flex;
     flex-direction: column;
-    background: rgba(13, 19, 33, 0.86);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(13, 19, 33, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 16px;
     overflow: hidden;
@@ -291,7 +282,6 @@
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background 0.15s ease;
   }
 
   .btn-zoom-step:active {
@@ -325,13 +315,12 @@
     width: 100%;
     max-width: 560px;
     background: var(--card);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 24px;
     padding: 14px 16px;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
-    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .radar-hud-card.alert-danger {
@@ -437,12 +426,10 @@
 </head>
 <body>
 
-<!-- MAPA GOOGLE MAPS MODERNO COM ORIENTAÇÃO EXCLUSIVA NO SENTIDO DA VIA -->
 <div id="map-viewport">
   <div id="map-rotator-container">
     <div id="street-tiles-layer"></div>
 
-    <!-- CARRINHO FIXADO NA COORDENADA GPS SOBRE O MAPA -->
     <div id="gps-car-marker" aria-hidden="true">
       <div class="car-pulse-ring"></div>
       <div id="car-icon-rotator">
@@ -464,12 +451,11 @@
   </div>
 </div>
 
-<!-- CABEÇALHO FLUTUANTE -->
 <header>
   <div class="header-inner">
     <div class="header-title-wrap">
       <h1>GPS Radar Brasília (DF)</h1>
-      <p id="gps-header-status">Iniciando GPS...</p>
+      <p id="gps-header-status">Aguardando sinal GPS...</p>
     </div>
     <div class="header-actions">
       <button type="button" id="btn-radar-sound" class="btn-pill active-green" title="Ativar ou silenciar alerta sonoro">
@@ -482,7 +468,6 @@
   </div>
 </header>
 
-<!-- CONTROLES LATERAIS (+ E −) -->
 <div class="map-side-controls">
   <div class="zoom-pill-group">
     <button type="button" id="btn-zoom-in" class="btn-zoom-step" title="Aproximar (+)">+</button>
@@ -491,7 +476,6 @@
   </div>
 </div>
 
-<!-- HUD INFERIOR COMPACTO -->
 <div class="bottom-hud">
   <div id="radar-hud-card" class="radar-hud-card">
     <div class="radar-hud-body">
@@ -501,7 +485,7 @@
       </div>
 
       <div class="radar-hud-details">
-        <div id="radar-next-title" class="radar-next-title">Atualizando radares de Brasília (DF)...</div>
+        <div id="radar-next-title" class="radar-next-title">Buscando radares de Brasília (DF)...</div>
         <div id="radar-next-sub" class="radar-next-sub">Brasília - DF</div>
 
         <div class="radar-hud-metrics">
@@ -523,7 +507,7 @@
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gmaps_v7_";
+  const STORAGE_PREFIX = "bsb_radar_gmaps_v8_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -532,7 +516,6 @@
 
   let dfRadars = [];
   let watchId = null;
-  let bgFallbackInterval = null;
   let lastGpsTimestamp = 0;
   let prevGpsFix = null;
   let latestUserCoords = null;
@@ -545,12 +528,12 @@
   let wakeLockSentinel = null;
   let wakeLockEnabled = true;
 
-  // Estado do Mapa Google Maps — Orientação exclusivamente no Sentido da Via (Course-Up)
   let mapZoom = 17;
   let mapCenterCoords = { lat: DEFAULT_BSB_COORDS.lat, lon: DEFAULT_BSB_COORDS.lon };
   let followVehicleLocked = true;
   let isDraggingMap = false;
   let dragStartPoint = { x: 0, y: 0 };
+  let renderScheduled = false;
 
   const alertedRadarIds = new Set();
 
@@ -568,6 +551,19 @@
       try { window.localStorage.setItem(k, v); } catch (e) {}
     }
   };
+
+  function setHeaderStatus(text) {
+    const el = document.getElementById("gps-header-status");
+    if (el) el.textContent = text;
+  }
+
+  window.addEventListener("error", function(ev) {
+    setHeaderStatus("Aviso de tela: " + (ev && ev.message ? ev.message : "recuperado"));
+  });
+
+  window.addEventListener("unhandledrejection", function() {
+    // Evita promessas rejeitadas silenciosas travarem o fluxo
+  });
 
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
 
@@ -592,101 +588,119 @@
 
   function getGoogleMapsTileUrl(x, y, z) {
     const server = (x + y) & 3;
-    return "https://mt" + server + ".google.com/vt/lyrs=m&hl=pt-BR&x=" + x + "&y=" + y + "&z=" + z + "&scale=2";
+    return "https://mt" + server + ".google.com/vt/lyrs=m&hl=pt-BR&x=" + x + "&y=" + y + "&z=" + z;
+  }
+
+  function scheduleRender() {
+    if (renderScheduled) return;
+    renderScheduled = true;
+    const raf = window.requestAnimationFrame || function(fn) { return setTimeout(fn, 16); };
+    raf(function() {
+      renderScheduled = false;
+      renderStreetMapAndCar();
+    });
   }
 
   function renderStreetMapAndCar() {
-    const rotatorContainer = document.getElementById("map-rotator-container");
-    const layer = document.getElementById("street-tiles-layer");
-    const carMarker = document.getElementById("gps-car-marker");
-    const carRotator = document.getElementById("car-icon-rotator");
-    if (!layer || !rotatorContainer) return;
+    try {
+      const rotatorContainer = document.getElementById("map-rotator-container");
+      const layer = document.getElementById("street-tiles-layer");
+      const carMarker = document.getElementById("gps-car-marker");
+      const carRotator = document.getElementById("car-icon-rotator");
+      if (!layer || !rotatorContainer) return;
 
-    const width = rotatorContainer.offsetWidth || Math.max(window.innerWidth, window.innerHeight) * 1.55;
-    const height = rotatorContainer.offsetHeight || width;
+      const fallbackSize = Math.max(window.innerWidth || 390, window.innerHeight || 844) * 1.5;
+      const width = rotatorContainer.clientWidth || fallbackSize;
+      const height = rotatorContainer.clientHeight || fallbackSize;
 
-    // Orientação sempre alinhada ao sentido da via (Course-Up)
-    const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
-    const mapRotationDeg = -heading;
-    rotatorContainer.style.transform = "rotate(" + mapRotationDeg.toFixed(1) + "deg)";
+      const heading = typeof latestHeadingDeg === "number" && !Number.isNaN(latestHeadingDeg) ? latestHeadingDeg : 0;
+      const mapRotationDeg = -heading;
+      rotatorContainer.style.transform = "rotate(" + mapRotationDeg.toFixed(1) + "deg)";
 
-    const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
-    const topLeftWorldX = centerWorld.x - width / 2;
-    const topLeftWorldY = centerWorld.y - height / 2;
+      const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
+      const topLeftWorldX = centerWorld.x - width / 2;
+      const topLeftWorldY = centerWorld.y - height / 2;
 
-    const minTileX = Math.floor(topLeftWorldX / 256);
-    const maxTileX = Math.floor((topLeftWorldX + width) / 256);
-    const minTileY = Math.floor(topLeftWorldY / 256);
-    const maxTileY = Math.floor((topLeftWorldY + height) / 256);
+      const minTileX = Math.floor(topLeftWorldX / 256);
+      const maxTileX = Math.floor((topLeftWorldX + width) / 256);
+      const minTileY = Math.floor(topLeftWorldY / 256);
+      const maxTileY = Math.floor((topLeftWorldY + height) / 256);
 
-    const maxIndex = Math.pow(2, mapZoom);
-    const activeKeys = new Set();
+      const maxIndex = Math.pow(2, mapZoom);
+      const activeKeys = new Set();
 
-    for (let tx = minTileX; tx <= maxTileX; tx++) {
-      for (let ty = minTileY; ty <= maxTileY; ty++) {
-        if (ty < 0 || ty >= maxIndex) continue;
-        const wrappedTx = ((tx % maxIndex) + maxIndex) % maxIndex;
-        const key = mapZoom + "_" + wrappedTx + "_" + ty;
-        activeKeys.add(key);
+      for (let tx = minTileX; tx <= maxTileX; tx++) {
+        for (let ty = minTileY; ty <= maxTileY; ty++) {
+          if (ty < 0 || ty >= maxIndex) continue;
+          const wrappedTx = ((tx % maxIndex) + maxIndex) % maxIndex;
+          const key = mapZoom + "_" + wrappedTx + "_" + ty;
+          activeKeys.add(key);
 
-        let img = layer.querySelector('img[data-tile="' + key + '"]');
-        if (!img) {
-          img = document.createElement("img");
-          img.className = "map-tile-img";
-          img.setAttribute("data-tile", key);
-          img.alt = "";
-          img.src = getGoogleMapsTileUrl(wrappedTx, ty, mapZoom);
-          layer.appendChild(img);
+          let img = layer.querySelector('img[data-tile="' + key + '"]');
+          if (!img) {
+            img = document.createElement("img");
+            img.className = "map-tile-img";
+            img.setAttribute("data-tile", key);
+            img.alt = "";
+            img.decoding = "async";
+            img.src = getGoogleMapsTileUrl(wrappedTx, ty, mapZoom);
+            layer.appendChild(img);
+          }
+          img.style.left = Math.round(tx * 256 - topLeftWorldX) + "px";
+          img.style.top = Math.round(ty * 256 - topLeftWorldY) + "px";
         }
-        img.style.left = Math.round(tx * 256 - topLeftWorldX) + "px";
-        img.style.top = Math.round(ty * 256 - topLeftWorldY) + "px";
       }
-    }
 
-    Array.from(layer.querySelectorAll("img.map-tile-img")).forEach(img => {
-      if (!activeKeys.has(img.getAttribute("data-tile"))) {
-        img.remove();
+      const existingTiles = layer.querySelectorAll("img.map-tile-img");
+      for (let i = 0; i < existingTiles.length; i++) {
+        const tileEl = existingTiles[i];
+        if (!activeKeys.has(tileEl.getAttribute("data-tile"))) {
+          tileEl.remove();
+        }
       }
-    });
 
-    // Radares próximos plotados no mapa com rotação compensada para leitura legível
-    Array.from(layer.querySelectorAll(".map-radar-dot")).forEach(dot => dot.remove());
-    if (dfRadars && dfRadars.length > 0 && mapZoom >= 14) {
-      for (let i = 0; i < dfRadars.length; i++) {
-        const r = dfRadars[i];
-        if (Math.abs(r.lat - mapCenterCoords.lat) > 0.05 || Math.abs(r.lon - mapCenterCoords.lon) > 0.05) continue;
-        const rWorld = latLonToWorldPixels(r.lat, r.lon, mapZoom);
-        const rx = rWorld.x - topLeftWorldX;
-        const ry = rWorld.y - topLeftWorldY;
-        if (rx < -24 || rx > width + 24 || ry < -24 || ry > height + 24) continue;
-
-        const dot = document.createElement("div");
-        dot.className = "map-radar-dot";
-        dot.textContent = String(r.limite);
-        dot.style.left = Math.round(rx) + "px";
-        dot.style.top = Math.round(ry) + "px";
-        dot.style.transform = "rotate(" + (-mapRotationDeg).toFixed(1) + "deg)";
-        layer.appendChild(dot);
+      const existingDots = layer.querySelectorAll(".map-radar-dot");
+      for (let i = 0; i < existingDots.length; i++) {
+        existingDots[i].remove();
       }
-    }
 
-    // Posiciona o carrinho na coordenada GPS real apontando para cima na via
-    const carCoords = latestUserCoords || DEFAULT_BSB_COORDS;
-    const carWorld = latLonToWorldPixels(carCoords.lat, carCoords.lon, mapZoom);
-    const carScreenX = carWorld.x - topLeftWorldX;
-    const carScreenY = carWorld.y - topLeftWorldY;
+      if (dfRadars && dfRadars.length > 0 && mapZoom >= 14) {
+        let count = 0;
+        for (let i = 0; i < dfRadars.length && count < 45; i++) {
+          const r = dfRadars[i];
+          if (Math.abs(r.lat - mapCenterCoords.lat) > 0.03 || Math.abs(r.lon - mapCenterCoords.lon) > 0.03) continue;
+          const rWorld = latLonToWorldPixels(r.lat, r.lon, mapZoom);
+          const rx = rWorld.x - topLeftWorldX;
+          const ry = rWorld.y - topLeftWorldY;
+          if (rx < -24 || rx > width + 24 || ry < -24 || ry > height + 24) continue;
 
-    if (carMarker) {
-      carMarker.style.left = carScreenX.toFixed(1) + "px";
-      carMarker.style.top = carScreenY.toFixed(1) + "px";
-    }
+          const dot = document.createElement("div");
+          dot.className = "map-radar-dot";
+          dot.textContent = String(r.limite);
+          dot.style.left = Math.round(rx) + "px";
+          dot.style.top = Math.round(ry) + "px";
+          dot.style.transform = "rotate(" + (-mapRotationDeg).toFixed(1) + "deg)";
+          layer.appendChild(dot);
+          count++;
+        }
+      }
 
-    if (carRotator) {
-      carRotator.style.transform = "rotate(" + heading.toFixed(1) + "deg)";
-    }
+      const carCoords = latestUserCoords || DEFAULT_BSB_COORDS;
+      const carWorld = latLonToWorldPixels(carCoords.lat, carCoords.lon, mapZoom);
+      const carScreenX = carWorld.x - topLeftWorldX;
+      const carScreenY = carWorld.y - topLeftWorldY;
+
+      if (carMarker) {
+        carMarker.style.left = carScreenX.toFixed(1) + "px";
+        carMarker.style.top = carScreenY.toFixed(1) + "px";
+      }
+
+      if (carRotator) {
+        carRotator.style.transform = "rotate(" + heading.toFixed(1) + "deg)";
+      }
+    } catch (e) {}
   }
 
-  // Arrastar e dar pinça de zoom no mapa mantendo a orientação no sentido da via
   const mapViewport = document.getElementById("map-viewport");
   let initialPinchDist = null;
   let initialPinchZoom = mapZoom;
@@ -699,14 +713,12 @@
 
     const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
     mapCenterCoords = worldPixelsToLatLon(centerWorld.x - worldDx, centerWorld.y - worldDy, mapZoom);
-    if (followVehicleLocked) {
-      followVehicleLocked = false;
-    }
-    renderStreetMapAndCar();
+    followVehicleLocked = false;
+    scheduleRender();
   }
 
   if (mapViewport) {
-    mapViewport.addEventListener("touchstart", (e) => {
+    mapViewport.addEventListener("touchstart", function(e) {
       if (e.touches.length === 1) {
         isDraggingMap = true;
         dragStartPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -720,7 +732,7 @@
       }
     }, { passive: true });
 
-    mapViewport.addEventListener("touchmove", (e) => {
+    mapViewport.addEventListener("touchmove", function(e) {
       if (isDraggingMap && e.touches.length === 1) {
         const dx = e.touches[0].clientX - dragStartPoint.x;
         const dy = e.touches[0].clientY - dragStartPoint.y;
@@ -735,22 +747,22 @@
         const targetZoom = Math.max(12, Math.min(20, Math.round(initialPinchZoom + Math.log2(scaleRatio))));
         if (targetZoom !== mapZoom) {
           mapZoom = targetZoom;
-          renderStreetMapAndCar();
+          scheduleRender();
         }
       }
     }, { passive: true });
 
-    mapViewport.addEventListener("touchend", () => {
+    mapViewport.addEventListener("touchend", function() {
       isDraggingMap = false;
       initialPinchDist = null;
     }, { passive: true });
 
-    mapViewport.addEventListener("mousedown", (e) => {
+    mapViewport.addEventListener("mousedown", function(e) {
       isDraggingMap = true;
       dragStartPoint = { x: e.clientX, y: e.clientY };
     });
 
-    window.addEventListener("mousemove", (e) => {
+    window.addEventListener("mousemove", function(e) {
       if (!isDraggingMap) return;
       const dx = e.clientX - dragStartPoint.x;
       const dy = e.clientY - dragStartPoint.y;
@@ -758,13 +770,13 @@
       applyRotatedPanDelta(dx, dy);
     });
 
-    window.addEventListener("mouseup", () => {
+    window.addEventListener("mouseup", function() {
       isDraggingMap = false;
     });
   }
 
-  window.addEventListener("resize", () => {
-    renderStreetMapAndCar();
+  window.addEventListener("resize", function() {
+    scheduleRender();
   });
 
   // =========================================================
@@ -772,7 +784,7 @@
   // =========================================================
   function createWavBlobUrl(durationSec, renderSampleFn) {
     try {
-      const sampleRate = 22050;
+      const sampleRate = 11025;
       const numSamples = Math.floor(sampleRate * durationSec);
       const buffer = new ArrayBuffer(44 + numSamples * 2);
       const view = new DataView(buffer);
@@ -809,7 +821,7 @@
 
   function initEmbeddedAudioAssets() {
     if (!silentAudioUrl) {
-      silentAudioUrl = createWavBlobUrl(2.0, (t) => Math.sin(2 * Math.PI * 1 * t) * 0.00015);
+      silentAudioUrl = createWavBlobUrl(1.0, (t) => Math.sin(2 * Math.PI * 1 * t) * 0.0001);
     }
     if (!doubleBeepWavUrl) {
       doubleBeepWavUrl = createWavBlobUrl(0.42, (t) => {
@@ -825,50 +837,14 @@
     }
   }
 
-  async function enableBackgroundEngine() {
-    initEmbeddedAudioAssets();
-
-    const bgAudio = document.getElementById("bg-keepalive-audio");
-    if (bgAudio && silentAudioUrl) {
-      if (!bgAudio.src) bgAudio.src = silentAudioUrl;
-      bgAudio.volume = 0.01;
-      try {
-        await bgAudio.play();
-      } catch (e) {}
-    }
-
+  function enableBackgroundEngine() {
     try {
-      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextCls) {
-        if (!audioCtx) audioCtx = new AudioContextCls();
-        if (audioCtx.state === "suspended") await audioCtx.resume();
+      initEmbeddedAudioAssets();
+      const bgAudio = document.getElementById("bg-keepalive-audio");
+      if (bgAudio && silentAudioUrl && !bgAudio.src) {
+        bgAudio.src = silentAudioUrl;
+        bgAudio.volume = 0.01;
       }
-    } catch (e) {}
-
-    if (!bgFallbackInterval) {
-      bgFallbackInterval = setInterval(() => {
-        if (watchId === null || !("geolocation" in navigator)) return;
-        if (Date.now() - lastGpsTimestamp > 4000) {
-          navigator.geolocation.getCurrentPosition(
-            onGpsSuccess,
-            () => {},
-            { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
-          );
-        }
-      }, 4000);
-    }
-  }
-
-  function triggerBackgroundNotification(radar, distMeters) {
-    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-    try {
-      const notif = new Notification("⚠️ Radar à frente (" + radar.limite + " km/h)", {
-        body: "Distância: " + Math.round(distMeters) + "m • " + radar.nome,
-        tag: "radar-bsb-alert",
-        renotify: true,
-        silent: true
-      });
-      setTimeout(() => notif.close(), 6000);
     } catch (e) {}
   }
 
@@ -951,7 +927,7 @@
 
   function parsePardalCsvDF(csvText) {
     const lines = csvText.split(/?
-/).filter(l => l.trim().length > 0);
+/);
     if (lines.length < 2) return [];
     const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
     const idxLat = headers.indexOf("lat");
@@ -966,7 +942,9 @@
 
     const parsed = [];
     for (let i = 1; i < lines.length; i++) {
-      const cols = parseCsvLine(lines[i]);
+      const line = lines[i].trim();
+      if (!line) continue;
+      const cols = parseCsvLine(line);
       const activeVal = idxActive >= 0 ? cols[idxActive] : "1";
       if (activeVal === "0" || String(activeVal).toLowerCase() === "false") continue;
 
@@ -999,8 +977,20 @@
   }
 
   async function refreshRadarsFromPardalDF() {
+    let fallbackList = [];
+    try {
+      fallbackList = JSON.parse(safeStorage.get(STORAGE_PREFIX + "cache_df") || "[]");
+    } catch (e) {
+      fallbackList = [];
+    }
+    if (Array.isArray(fallbackList) && fallbackList.length > 0 && dfRadars.length === 0) {
+      dfRadars = fallbackList;
+      updateRadarUI();
+      scheduleRender();
+    }
+
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
+    const timer = controller ? setTimeout(function() { try { controller.abort(); } catch (e) {} }, 6000) : null;
 
     try {
       const resp = await fetch(PARDAL_DF_URL, {
@@ -1012,21 +1002,16 @@
       const text = await resp.text();
       const list = parsePardalCsvDF(text);
 
-      dfRadars = list;
-      safeStorage.set(STORAGE_PREFIX + "cache_df", JSON.stringify(list));
+      if (list.length > 0) {
+        dfRadars = list;
+        safeStorage.set(STORAGE_PREFIX + "cache_df", JSON.stringify(list));
+      }
     } catch (err) {
       if (timer) clearTimeout(timer);
-      let fallbackList = [];
-      try {
-        fallbackList = JSON.parse(safeStorage.get(STORAGE_PREFIX + "cache_df") || "[]");
-      } catch (e) {
-        fallbackList = [];
-      }
-      dfRadars = Array.isArray(fallbackList) ? fallbackList : [];
     }
 
-    renderStreetMapAndCar();
     updateRadarUI();
+    scheduleRender();
   }
 
   function playDoubleBeep() {
@@ -1037,7 +1022,7 @@
       try {
         const alertAudio = new Audio(doubleBeepWavUrl);
         alertAudio.volume = 1.0;
-        alertAudio.play().catch(() => {});
+        alertAudio.play().catch(function() {});
       } catch (e) {}
     }
 
@@ -1105,6 +1090,8 @@
 
     for (let i = 0; i < dfRadars.length; i++) {
       const r = dfRadars[i];
+      if (Math.abs(r.lat - refCoords.lat) > 0.12 || Math.abs(r.lon - refCoords.lon) > 0.12) continue;
+
       const rawDistMeters = haversineKm(refCoords.lat, refCoords.lon, r.lat, r.lon) * 1000;
       const distKm = (hasGps ? applyDistanceCalibration(rawDistMeters) : rawDistMeters) / 1000;
 
@@ -1136,76 +1123,68 @@
   }
 
   function updateRadarUI() {
-    const hasGps = Boolean(latestUserCoords);
-    const refCoords = latestUserCoords || DEFAULT_BSB_COORDS;
-    const nextRadar = findNextRadarAhead(refCoords, latestHeadingDeg, hasGps);
+    try {
+      const hasGps = Boolean(latestUserCoords);
+      const refCoords = latestUserCoords || DEFAULT_BSB_COORDS;
+      const nextRadar = findNextRadarAhead(refCoords, latestHeadingDeg, hasGps);
 
-    const hudCard = document.getElementById("radar-hud-card");
-    const limitEl = document.getElementById("radar-next-limit");
-    const titleEl = document.getElementById("radar-next-title");
-    const subEl = document.getElementById("radar-next-sub");
-    const distEl = document.getElementById("radar-next-dist");
-    const speedEl = document.getElementById("radar-current-speed");
+      const hudCard = document.getElementById("radar-hud-card");
+      const limitEl = document.getElementById("radar-next-limit");
+      const titleEl = document.getElementById("radar-next-title");
+      const subEl = document.getElementById("radar-next-sub");
+      const distEl = document.getElementById("radar-next-dist");
+      const speedEl = document.getElementById("radar-current-speed");
 
-    const roundedSpeed = Math.round(latestSpeedKmh || 0);
-    if (speedEl) speedEl.textContent = roundedSpeed + " km/h";
+      const roundedSpeed = Math.round(latestSpeedKmh || 0);
+      if (speedEl) speedEl.textContent = roundedSpeed + " km/h";
 
-    if (hasGps && alertedRadarIds.size > 0) {
-      Array.from(alertedRadarIds).forEach(id => {
-        const rObj = dfRadars.find(item => item.id === id);
-        if (!rObj || applyDistanceCalibration(haversineKm(refCoords.lat, refCoords.lon, rObj.lat, rObj.lon) * 1000) > 350) {
-          alertedRadarIds.delete(id);
-        }
-      });
-    }
+      if (!dfRadars || dfRadars.length === 0) {
+        if (hudCard) hudCard.classList.remove("alert-danger");
+        if (limitEl) limitEl.textContent = "--";
+        if (titleEl) titleEl.textContent = "Base de radares DF indisponível no momento";
+        if (subEl) subEl.textContent = "Brasília - DF";
+        if (distEl) distEl.textContent = "--";
+        return;
+      }
 
-    if (!dfRadars || dfRadars.length === 0) {
-      if (hudCard) hudCard.classList.remove("alert-danger");
-      if (limitEl) limitEl.textContent = "--";
-      if (titleEl) titleEl.textContent = "Carregando radares de Brasília (DF)...";
-      if (subEl) subEl.textContent = "Brasília - DF";
-      if (distEl) distEl.textContent = "--";
-      return;
-    }
+      if (!nextRadar) {
+        if (hudCard) hudCard.classList.remove("alert-danger");
+        if (limitEl) limitEl.textContent = "--";
+        if (titleEl) titleEl.textContent = "Nenhum radar à frente no curso atual";
+        if (subEl) subEl.textContent = "Rumo " + Math.round(latestHeadingDeg) + "° • Brasília - DF";
+        if (distEl) distEl.textContent = "--";
+        return;
+      }
 
-    if (!nextRadar) {
-      if (hudCard) hudCard.classList.remove("alert-danger");
-      if (limitEl) limitEl.textContent = "--";
-      if (titleEl) titleEl.textContent = "Nenhum radar à frente no curso atual";
-      if (subEl) subEl.textContent = "Rumo " + Math.round(latestHeadingDeg) + "° • Brasília - DF";
-      if (distEl) distEl.textContent = "--";
-      return;
-    }
+      const distMeters = nextRadar.distKm * 1000;
+      const isInAlertZone = Boolean(
+        hasGps &&
+        nextRadar.isAheadInCourse &&
+        distMeters >= 250 &&
+        distMeters < 300
+      );
 
-    const distMeters = nextRadar.distKm * 1000;
-    const isInAlertZone = Boolean(
-      hasGps &&
-      nextRadar.isAheadInCourse &&
-      distMeters >= 250 &&
-      distMeters < 300
-    );
+      if (isInAlertZone && !alertedRadarIds.has(nextRadar.id)) {
+        alertedRadarIds.add(nextRadar.id);
+        playDoubleBeep();
+      }
 
-    if (isInAlertZone && !alertedRadarIds.has(nextRadar.id)) {
-      alertedRadarIds.add(nextRadar.id);
-      playDoubleBeep();
-      triggerBackgroundNotification(nextRadar, distMeters);
-    }
+      if (hudCard) hudCard.classList.toggle("alert-danger", isInAlertZone);
 
-    if (hudCard) hudCard.classList.toggle("alert-danger", isInAlertZone);
+      const formattedDist = nextRadar.distKm < 1
+        ? Math.round(distMeters) + " m"
+        : nextRadar.distKm.toFixed(1).replace(".", ",") + " km";
 
-    const formattedDist = nextRadar.distKm < 1
-      ? Math.round(distMeters) + " m"
-      : nextRadar.distKm.toFixed(1).replace(".", ",") + " km";
-
-    if (limitEl) limitEl.textContent = String(nextRadar.limite);
-    if (titleEl) titleEl.textContent = nextRadar.nome;
-    if (subEl) subEl.textContent = nextRadar.local;
-    if (distEl) distEl.textContent = formattedDist;
+      if (limitEl) limitEl.textContent = String(nextRadar.limite);
+      if (titleEl) titleEl.textContent = nextRadar.nome;
+      if (subEl) subEl.textContent = nextRadar.local;
+      if (distEl) distEl.textContent = formattedDist;
+    } catch (e) {}
   }
 
   function stopGpsWatch() {
     if (watchId !== null && "geolocation" in navigator) {
-      navigator.geolocation.clearWatch(watchId);
+      try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
       watchId = null;
     }
     prevGpsFix = null;
@@ -1217,15 +1196,14 @@
 
   function startGpsWatch() {
     const btn = document.getElementById("btn-gps");
-    const headerStatus = document.getElementById("gps-header-status");
 
     if (!("geolocation" in navigator)) {
-      if (headerStatus) headerStatus.textContent = "Este navegador não suporta GPS";
+      setHeaderStatus("GPS não suportado neste dispositivo");
       return;
     }
 
     if (watchId !== null) {
-      navigator.geolocation.clearWatch(watchId);
+      try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
       watchId = null;
     }
 
@@ -1233,28 +1211,33 @@
       btn.textContent = "GPS Ativo";
       btn.classList.add("active-green");
     }
-    if (headerStatus) headerStatus.textContent = "Obtendo localização GPS...";
+    setHeaderStatus("Buscando sinal GPS...");
 
-    navigator.geolocation.getCurrentPosition(
-      onGpsSuccess,
-      (err) => {
-        if (err && err.code === 1) {
-          onGpsError(err);
-        }
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
-    );
+    try {
+      navigator.geolocation.getCurrentPosition(
+        onGpsSuccess,
+        function(err) {
+          if (err && err.code === 1) {
+            onGpsError(err);
+          } else {
+            setHeaderStatus("Aguardando satélite GPS...");
+          }
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 8000 }
+      );
 
-    watchId = navigator.geolocation.watchPosition(
-      onGpsSuccess,
-      onGpsError,
-      { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
-    );
+      watchId = navigator.geolocation.watchPosition(
+        onGpsSuccess,
+        onGpsError,
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
+      );
+    } catch (e) {
+      setHeaderStatus("Toque em GPS Ativo para tentar novamente");
+    }
   }
 
   function toggleGPS() {
     const btn = document.getElementById("btn-gps");
-    const headerStatus = document.getElementById("gps-header-status");
 
     if (watchId !== null) {
       stopGpsWatch();
@@ -1262,8 +1245,8 @@
         btn.textContent = "Ativar GPS";
         btn.classList.remove("active-green");
       }
-      if (headerStatus) headerStatus.textContent = "GPS pausado • Brasília (DF)";
-      renderStreetMapAndCar();
+      setHeaderStatus("GPS pausado • Brasília (DF)");
+      scheduleRender();
       updateRadarUI();
       return;
     }
@@ -1273,76 +1256,74 @@
   }
 
   function onGpsSuccess(position) {
-    const isFirstGpsFix = latestUserCoords === null;
-    const userLat = position.coords.latitude;
-    const userLon = position.coords.longitude;
-    const accuracy = Math.round(position.coords.accuracy || 0);
-    const nowTs = position.timestamp || Date.now();
-    lastGpsTimestamp = Date.now();
+    try {
+      const isFirstGpsFix = latestUserCoords === null;
+      const userLat = position.coords.latitude;
+      const userLon = position.coords.longitude;
+      const accuracy = Math.round(position.coords.accuracy || 0);
+      const nowTs = position.timestamp || Date.now();
+      lastGpsTimestamp = Date.now();
 
-    let speedKmh = 0;
-    if (typeof position.coords.speed === "number" && !Number.isNaN(position.coords.speed) && position.coords.speed >= 0) {
-      speedKmh = position.coords.speed * 3.6;
-    } else if (prevGpsFix && nowTs > prevGpsFix.ts) {
-      const dtHours = (nowTs - prevGpsFix.ts) / 3600000;
-      const distDeltaKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
-      if (dtHours > 0 && distDeltaKm > 0.003) {
-        speedKmh = distDeltaKm / dtHours;
+      let speedKmh = 0;
+      if (typeof position.coords.speed === "number" && !Number.isNaN(position.coords.speed) && position.coords.speed >= 0) {
+        speedKmh = position.coords.speed * 3.6;
+      } else if (prevGpsFix && nowTs > prevGpsFix.ts) {
+        const dtHours = (nowTs - prevGpsFix.ts) / 3600000;
+        const distDeltaKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+        if (dtHours > 0 && distDeltaKm > 0.003) {
+          speedKmh = distDeltaKm / dtHours;
+        }
       }
-    }
-    if (speedKmh < 2.5) speedKmh = 0;
+      if (speedKmh < 2.5) speedKmh = 0;
 
-    if (typeof position.coords.heading === "number" && !Number.isNaN(position.coords.heading) && position.coords.heading >= 0 && speedKmh >= 4) {
-      latestHeadingDeg = position.coords.heading;
-    } else if (prevGpsFix) {
-      const movedKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
-      if (movedKm > 0.008) {
-        latestHeadingDeg = calculateBearingDeg(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+      if (typeof position.coords.heading === "number" && !Number.isNaN(position.coords.heading) && position.coords.heading >= 0 && speedKmh >= 4) {
+        latestHeadingDeg = position.coords.heading;
+      } else if (prevGpsFix) {
+        const movedKm = haversineKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+        if (movedKm > 0.008) {
+          latestHeadingDeg = calculateBearingDeg(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+        }
       }
-    }
 
-    prevGpsFix = { lat: userLat, lon: userLon, ts: nowTs };
-    latestUserCoords = { lat: userLat, lon: userLon };
-    latestSpeedKmh = speedKmh;
+      prevGpsFix = { lat: userLat, lon: userLon, ts: nowTs };
+      latestUserCoords = { lat: userLat, lon: userLon };
+      latestSpeedKmh = speedKmh;
 
-    if (isFirstGpsFix || followVehicleLocked) {
-      mapCenterCoords = { lat: userLat, lon: userLon };
-    }
+      if (isFirstGpsFix || followVehicleLocked) {
+        mapCenterCoords = { lat: userLat, lon: userLon };
+      }
 
-    const btn = document.getElementById("btn-gps");
-    if (btn) {
-      btn.textContent = "GPS Ativo";
-      btn.classList.add("active-green");
-    }
+      const btn = document.getElementById("btn-gps");
+      if (btn) {
+        btn.textContent = "GPS Ativo";
+        btn.classList.add("active-green");
+      }
 
-    const headerStatus = document.getElementById("gps-header-status");
-    if (headerStatus) {
       const headingText = latestHeadingDeg !== null ? " • Rumo " + Math.round(latestHeadingDeg) + "°" : "";
-      headerStatus.textContent = "GPS conectado (±" + accuracy + "m)" + headingText;
-    }
+      setHeaderStatus("GPS conectado (±" + accuracy + "m)" + headingText);
 
-    renderStreetMapAndCar();
-    updateRadarUI();
+      scheduleRender();
+      updateRadarUI();
+    } catch (e) {}
   }
 
   function onGpsError(err) {
     const btn = document.getElementById("btn-gps");
-    const headerStatus = document.getElementById("gps-header-status");
     if (btn) {
       btn.textContent = "Ativar GPS";
       btn.classList.remove("active-green");
     }
 
-    let msg = "GPS não conectou — toque em Ativar GPS.";
+    let msg = "GPS sem sinal — toque em Ativar GPS.";
     if (err && err.code === 1) {
-      msg = "Localização bloqueada no navegador/ajustes. Libere o GPS e tente de novo.";
+      msg = "Localização bloqueada — libere o GPS nos ajustes.";
     } else if (err && err.code === 2) {
-      msg = "Sinal de GPS indisponível — vá para área aberta ou tente de novo.";
+      msg = "Sinal de GPS indisponível no momento.";
     } else if (err && err.code === 3) {
-      msg = "Tempo esgotado no GPS — toque em Ativar GPS para tentar novamente.";
+      msg = "Tempo de busca do GPS esgotado.";
     }
 
-    if (headerStatus) headerStatus.textContent = msg;
+    setHeaderStatus(msg);
     updateRadarUI();
   }
 
@@ -1385,50 +1366,48 @@
       : "🌙 Normal";
   }
 
-  document.addEventListener("visibilitychange", () => {
+  document.addEventListener("visibilitychange", function() {
     if (document.visibilityState === "visible") {
       if (wakeLockEnabled) requestScreenWakeLock();
-    } else {
-      const bgAudio = document.getElementById("bg-keepalive-audio");
-      if (bgAudio && silentAudioUrl && bgAudio.paused) {
-        bgAudio.play().catch(() => {});
-      }
+      scheduleRender();
     }
   });
 
-  // Eventos dos botões
   const btnWake = document.getElementById("btn-wakelock");
   const btnGps = document.getElementById("btn-gps");
   const btnSound = document.getElementById("btn-radar-sound");
   const btnZoomIn = document.getElementById("btn-zoom-in");
   const btnZoomOut = document.getElementById("btn-zoom-out");
 
-  if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
-  if (btnGps) btnGps.addEventListener("click", () => toggleGPS());
-  if (btnSound) btnSound.addEventListener("click", () => toggleRadarSound());
+  if (btnWake) btnWake.addEventListener("click", function() { toggleWakeLock(); });
+  if (btnGps) btnGps.addEventListener("click", function() { toggleGPS(); });
+  if (btnSound) btnSound.addEventListener("click", function() { toggleRadarSound(); });
 
   if (btnZoomIn) {
-    btnZoomIn.addEventListener("click", () => {
+    btnZoomIn.addEventListener("click", function() {
       mapZoom = Math.min(20, mapZoom + 1);
-      renderStreetMapAndCar();
+      scheduleRender();
     });
   }
 
   if (btnZoomOut) {
-    btnZoomOut.addEventListener("click", () => {
+    btnZoomOut.addEventListener("click", function() {
       mapZoom = Math.max(12, mapZoom - 1);
-      renderStreetMapAndCar();
+      scheduleRender();
     });
   }
 
-  // Inicialização automática com GPS ativado por padrão
+  // Inicialização não-bloqueante para evitar travamento no Safari
   syncRadarSoundButton();
-  renderStreetMapAndCar();
   updateRadarUI();
-  refreshRadarsFromPardalDF();
-  requestScreenWakeLock();
-  enableBackgroundEngine();
-  startGpsWatch();
+  scheduleRender();
+
+  setTimeout(function() {
+    startGpsWatch();
+    refreshRadarsFromPardalDF();
+    requestScreenWakeLock();
+    enableBackgroundEngine();
+  }, 50);
 })();
 </script>
 </body>
