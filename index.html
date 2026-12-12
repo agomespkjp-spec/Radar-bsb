@@ -520,10 +520,11 @@
 </div>
 
 <audio id="bg-keepalive-audio" loop playsinline preload="none"></audio>
+<audio id="radar-beep-audio" playsinline preload="auto"></audio>
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gmaps_v8_";
+  const STORAGE_PREFIX = "bsb_radar_gmaps_v9_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -542,6 +543,7 @@
   let audioCtx = null;
   let silentAudioUrl = null;
   let doubleBeepWavUrl = null;
+  let audioUnlocked = false;
   let wakeLockSentinel = null;
   let wakeLockEnabled = true;
 
@@ -568,7 +570,9 @@
     }
   };
 
-  radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
+  // Sempre inicia com o som ativado por padrão ao abrir/atualizar a página
+  radarSoundEnabled = true;
+  safeStorage.set(STORAGE_PREFIX + "sound", "1");
 
   // =========================================================
   // GOOGLE MAPS (TILES OFICIAIS COM VISUAL MODERNO DARK NAV + SENTIDO DA VIA)
@@ -764,7 +768,7 @@
   });
 
   // =========================================================
-  // ÁUDIO & ALERTA SONORO
+  // ÁUDIO & DESBLOQUEIO AUTOMÁTICO PARA iOS SAFARI / MOBILE
   // =========================================================
   function createWavBlobUrl(durationSec, renderSampleFn) {
     try {
@@ -810,19 +814,47 @@
     if (!doubleBeepWavUrl) {
       doubleBeepWavUrl = createWavBlobUrl(0.42, (t) => {
         if (t >= 0.0 && t < 0.14) {
-          return Math.sin(2 * Math.PI * 1180 * t) * 0.65 * Math.exp(-t * 18);
+          return Math.sin(2 * Math.PI * 1180 * t) * 0.72 * Math.exp(-t * 18);
         }
         if (t >= 0.20 && t < 0.34) {
           const dt = t - 0.20;
-          return Math.sin(2 * Math.PI * 1360 * dt) * 0.65 * Math.exp(-dt * 18);
+          return Math.sin(2 * Math.PI * 1360 * dt) * 0.72 * Math.exp(-dt * 18);
         }
         return 0;
       });
     }
+
+    const bgAudio = document.getElementById("bg-keepalive-audio");
+    if (bgAudio && silentAudioUrl && !bgAudio.src) {
+      bgAudio.src = silentAudioUrl;
+    }
+
+    const beepAudio = document.getElementById("radar-beep-audio");
+    if (beepAudio && doubleBeepWavUrl && !beepAudio.src) {
+      beepAudio.src = doubleBeepWavUrl;
+    }
   }
 
-  async function enableBackgroundEngine() {
+  // Desbloqueia silenciosamente o Web Audio e os elementos <audio> no carregamento
+  // e no primeiro toque em qualquer ponto da tela (sem precisar clicar no botão de som)
+  async function unlockAudioEngineSilently() {
     initEmbeddedAudioAssets();
+
+    try {
+      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextCls) {
+        if (!audioCtx) audioCtx = new AudioContextCls();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        // Pulso inaudível de 1 frame para destravar o contexto no iOS/Safari
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+      }
+    } catch (e) {}
 
     const bgAudio = document.getElementById("bg-keepalive-audio");
     if (bgAudio && silentAudioUrl) {
@@ -830,16 +862,45 @@
       bgAudio.volume = 0.01;
       try {
         await bgAudio.play();
+        audioUnlocked = true;
       } catch (e) {}
     }
 
-    try {
-      const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextCls) {
-        if (!audioCtx) audioCtx = new AudioContextCls();
-        if (audioCtx.state === "suspended") await audioCtx.resume();
+    const beepAudio = document.getElementById("radar-beep-audio");
+    if (beepAudio && doubleBeepWavUrl && !audioUnlocked) {
+      try {
+        beepAudio.volume = 0;
+        const p = beepAudio.play();
+        if (p && typeof p.then === "function") {
+          await p;
+          beepAudio.pause();
+          beepAudio.currentTime = 0;
+          beepAudio.volume = 1.0;
+          audioUnlocked = true;
+        }
+      } catch (e) {
+        beepAudio.volume = 1.0;
       }
-    } catch (e) {}
+    }
+  }
+
+  function setupAutoAudioUnlock() {
+    // Tenta iniciar imediatamente ao carregar a página
+    unlockAudioEngineSilently();
+
+    // Garante o desbloqueio automático no primeiro toque, gesto ou movimento em qualquer lugar da página
+    const events = ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"];
+    const onFirstInteraction = () => {
+      unlockAudioEngineSilently();
+      if (audioUnlocked && (!audioCtx || audioCtx.state === "running")) {
+        events.forEach(ev => document.removeEventListener(ev, onFirstInteraction, true));
+      }
+    };
+    events.forEach(ev => document.addEventListener(ev, onFirstInteraction, { capture: true, passive: true }));
+  }
+
+  async function enableBackgroundEngine() {
+    await unlockAudioEngineSilently();
 
     if (!bgFallbackInterval) {
       bgFallbackInterval = setInterval(() => {
@@ -1028,6 +1089,18 @@
     if (!radarSoundEnabled) return;
     initEmbeddedAudioAssets();
 
+    // 1. Toca pelo elemento <audio> pré-carregado no DOM (mais confiável no iOS)
+    const beepAudio = document.getElementById("radar-beep-audio");
+    if (beepAudio && doubleBeepWavUrl) {
+      try {
+        if (!beepAudio.src) beepAudio.src = doubleBeepWavUrl;
+        beepAudio.volume = 1.0;
+        beepAudio.currentTime = 0;
+        beepAudio.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    // 2. Fallback com instância nova de Audio() caso o elemento do DOM esteja ocupado
     if (doubleBeepWavUrl) {
       try {
         const alertAudio = new Audio(doubleBeepWavUrl);
@@ -1036,27 +1109,33 @@
       } catch (e) {}
     }
 
+    // 3. Web Audio API (sintetizador direto de alta resposta)
     try {
       const AudioContextCls = window.AudioContext || window.webkitAudioContext;
       if (AudioContextCls) {
         if (!audioCtx) audioCtx = new AudioContextCls();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const playTone = (freq, startOffset, duration) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startOffset);
-          gain.gain.setValueAtTime(0.32, audioCtx.currentTime + startOffset);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startOffset + duration);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + startOffset);
-          osc.stop(audioCtx.currentTime + startOffset + duration);
+        const triggerOscillators = () => {
+          const playTone = (freq, startOffset, duration) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startOffset);
+            gain.gain.setValueAtTime(0.36, audioCtx.currentTime + startOffset);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startOffset + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + startOffset);
+            osc.stop(audioCtx.currentTime + startOffset + duration);
+          };
+          playTone(1180, 0.00, 0.14);
+          playTone(1360, 0.20, 0.14);
         };
 
-        playTone(1180, 0.00, 0.14);
-        playTone(1360, 0.20, 0.14);
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().then(triggerOscillators).catch(() => {});
+        } else {
+          triggerOscillators();
+        }
       }
     } catch (e) {}
 
@@ -1382,6 +1461,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       if (wakeLockEnabled) requestScreenWakeLock();
+      unlockAudioEngineSilently();
     } else {
       const bgAudio = document.getElementById("bg-keepalive-audio");
       if (bgAudio && silentAudioUrl && bgAudio.paused) {
@@ -1415,8 +1495,9 @@
     });
   }
 
-  // Inicialização automática com GPS ativado por padrão
+  // Inicialização automática com GPS e áudio ativados por padrão
   syncRadarSoundButton();
+  setupAutoAudioUnlock();
   renderStreetMapAndCar();
   updateRadarUI();
   refreshRadarsFromPardalDF();
