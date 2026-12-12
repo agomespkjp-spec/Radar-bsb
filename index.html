@@ -251,7 +251,7 @@
   }
 
   /* =========================================================
-     CONTROLES LATERAIS MODERNOS (+, − E RECENTRALIZAR NA VIA)
+     CONTROLES LATERAIS MODERNOS (+ e −)
      ========================================================= */
   .map-side-controls {
     position: fixed;
@@ -302,38 +302,6 @@
     height: 1px;
     width: 100%;
     background: rgba(148, 163, 184, 0.16);
-  }
-
-  .btn-recenter-via {
-    height: 44px;
-    padding: 0 13px;
-    border-radius: 16px;
-    background: rgba(13, 19, 33, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: #e0f2fe;
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    font-size: 11px;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: pointer;
-    touch-action: manipulation;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
-    white-space: nowrap;
-    transition: all 0.2s ease;
-  }
-
-  .btn-recenter-via.locked {
-    background: rgba(14, 116, 144, 0.35);
-    border-color: #38bdf8;
-    color: #ffffff;
-  }
-
-  .btn-recenter-via:active {
-    transform: scale(0.96);
   }
 
   /* =========================================================
@@ -514,18 +482,13 @@
   </div>
 </header>
 
-<!-- CONTROLES LATERAIS (+, − E RECENTRALIZAR NO SENTIDO DA VIA) -->
+<!-- CONTROLES LATERAIS (+ e −) -->
 <div class="map-side-controls">
   <div class="zoom-pill-group">
     <button type="button" id="btn-zoom-in" class="btn-zoom-step" title="Aproximar (+)">+</button>
     <div class="zoom-divider"></div>
     <button type="button" id="btn-zoom-out" class="btn-zoom-step" title="Afastar (−)">−</button>
   </div>
-
-  <button type="button" id="btn-recenter-via" class="btn-recenter-via locked" title="Centralizar no veículo no sentido da via">
-    <span>🧭</span>
-    <span>Sentido da Via</span>
-  </button>
 </div>
 
 <!-- HUD INFERIOR COMPACTO -->
@@ -560,7 +523,7 @@
 
 <script>
 (function() {
-  const STORAGE_PREFIX = "bsb_radar_gmaps_v7_";
+  const STORAGE_PREFIX = "bsb_radar_gmaps_v8_";
   const PARDAL_DF_URL = "https://raw.githubusercontent.com/Murkiriel/pardal/main/estados/DF/radares.csv";
   const DEFAULT_BSB_COORDS = { lat: -15.7939, lon: -47.8828 };
   const FRONT_CONE_MAX_DEG = 28;
@@ -585,7 +548,6 @@
   // Estado do Mapa Google Maps — Orientação exclusivamente no Sentido da Via (Course-Up)
   let mapZoom = 17;
   let mapCenterCoords = { lat: DEFAULT_BSB_COORDS.lat, lon: DEFAULT_BSB_COORDS.lon };
-  let followVehicleLocked = true;
   let isDraggingMap = false;
   let dragStartPoint = { x: 0, y: 0 };
 
@@ -607,12 +569,6 @@
   };
 
   radarSoundEnabled = safeStorage.get(STORAGE_PREFIX + "sound") !== "0";
-
-  function syncFollowButtonUI() {
-    const btn = document.getElementById("btn-recenter-via");
-    if (!btn) return;
-    btn.classList.toggle("locked", followVehicleLocked);
-  }
 
   // =========================================================
   // GOOGLE MAPS (TILES OFICIAIS COM VISUAL MODERNO DARK NAV + SENTIDO DA VIA)
@@ -742,10 +698,6 @@
 
     const centerWorld = latLonToWorldPixels(mapCenterCoords.lat, mapCenterCoords.lon, mapZoom);
     mapCenterCoords = worldPixelsToLatLon(centerWorld.x - worldDx, centerWorld.y - worldDy, mapZoom);
-    if (followVehicleLocked) {
-      followVehicleLocked = false;
-      syncFollowButtonUI();
-    }
     renderStreetMapAndCar();
   }
 
@@ -1316,7 +1268,6 @@
   }
 
   function onGpsSuccess(position) {
-    const isFirstGpsFix = latestUserCoords === null;
     const userLat = position.coords.latitude;
     const userLon = position.coords.longitude;
     const accuracy = Math.round(position.coords.accuracy || 0);
@@ -1348,7 +1299,7 @@
     latestUserCoords = { lat: userLat, lon: userLon };
     latestSpeedKmh = speedKmh;
 
-    if (isFirstGpsFix || followVehicleLocked) {
+    if (!isDraggingMap) {
       mapCenterCoords = { lat: userLat, lon: userLon };
     }
 
@@ -1445,7 +1396,6 @@
   const btnSound = document.getElementById("btn-radar-sound");
   const btnZoomIn = document.getElementById("btn-zoom-in");
   const btnZoomOut = document.getElementById("btn-zoom-out");
-  const btnRecenterVia = document.getElementById("btn-recenter-via");
 
   if (btnWake) btnWake.addEventListener("click", () => toggleWakeLock());
   if (btnGps) btnGps.addEventListener("click", () => toggleGPS());
@@ -1465,20 +1415,8 @@
     });
   }
 
-  if (btnRecenterVia) {
-    btnRecenterVia.addEventListener("click", () => {
-      followVehicleLocked = true;
-      syncFollowButtonUI();
-      if (latestUserCoords) {
-        mapCenterCoords = { lat: latestUserCoords.lat, lon: latestUserCoords.lon };
-      }
-      renderStreetMapAndCar();
-    });
-  }
-
   // Inicialização automática com GPS ativado por padrão
   syncRadarSoundButton();
-  syncFollowButtonUI();
   renderStreetMapAndCar();
   updateRadarUI();
   refreshRadarsFromPardalDF();
